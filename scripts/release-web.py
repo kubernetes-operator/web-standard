@@ -71,8 +71,8 @@ def prepare():
             if name=='pangyo':
                 sw=(original/'sw.js').read_text()
                 match=re.search(r'const ASSETS = (\[.*?\]);',sw)
-                assets=json.loads(match.group(1));assets.append('./web-standard.css')
-                cache='memonest-static-ws020-'+hashlib.sha256((html+css).encode()).hexdigest()[:12]
+                assets=json.loads(match.group(1));assets.append('./web-standard.css?v=0.2.0')
+                cache='memonest-static-ws020-'+hashlib.sha256((html+css+json.dumps(sorted(set(assets)))).encode()).hexdigest()[:12]
                 sw=re.sub(r'const CACHE_NAME = [^;]+;', 'const CACHE_NAME = '+json.dumps(cache)+';',sw)
                 sw=sw[:sw.index('const ASSETS = ')]+re.sub(r'const ASSETS = \[.*?\];','const ASSETS = '+json.dumps(sorted(set(assets)))+';',sw[sw.index('const ASSETS = '):],count=1)
                 # 서비스워커 알고리즘은 상수 외에 변경하지 않는다.

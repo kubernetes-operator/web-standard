@@ -6,8 +6,10 @@ const assert = require('node:assert/strict');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || '../../pangyo/node_modules/playwright');
 const root = path.resolve(__dirname, '..');
 const workspace = path.dirname(root);
+const releaseMode = process.env.WEB_STANDARD_RELEASE === '1';
+const releaseNames = {'/operating/':'canggu','/velero/':'gimpo','/bali/':'bali','/demo-app/':'bali','/pangyo/':'pangyo','/seoul/':'seoul','/seongnam/':'seongnam','/tashkent/static/':'tashkent'};
 const mounts = [
- ['/operating/', 'canggu/web/dist'], ['/velero/', 'gimpo/frontend/dist'], ['/bali/', 'bali/demo-app/web/build'],
+ ['/demo-app/', 'bali/demo-app/web/build'], ['/operating/', 'canggu/web/dist'], ['/velero/', 'gimpo/frontend/dist'], ['/bali/', 'bali/demo-app/web/build'],
  ['/pangyo/', 'pangyo/apps/web/dist'], ['/seoul/', 'seoul/apps/k8s-cluster-monitor/frontend/static'],
  ['/seongnam/', 'seongnam/dashboard'], ['/tashkent/static/', 'tashkent/3d-model-factory/portal/app/static'],
  ['/standard/', 'web-standard'],
@@ -27,6 +29,13 @@ const server = http.createServer((req,res) => {
    if (!file.startsWith(base+path.sep) && file !== base) throw Error('invalid path');
    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file=path.join(file,'index.html');
    if (!fs.existsSync(file) && !path.extname(file)) file=path.join(base,'index.html');
+   if (releaseMode && releaseNames[mount[0]]) {
+    const relative=pathname.slice(mount[0].length) || 'index.html';
+    const dir=path.join(root,'.local/release',releaseNames[mount[0]]);
+    const prefix=mount[0]==='/tashkent/static/'?'static/':'';
+    const candidates=[path.join(dir,'payload',prefix+relative),path.join(dir,'original',prefix+relative)];
+    file=candidates.find(f=>fs.existsSync(f)&&fs.statSync(f).isFile()) || path.join(dir,'payload/index.html');
+   }
   }
   res.writeHead(200,{'Content-Type':mime[path.extname(file)] || 'application/octet-stream'});res.end(fs.readFileSync(file));
  } catch (_) { res.writeHead(404);res.end(); }
@@ -41,7 +50,7 @@ async function mock(context) {
   if(url.pathname.endsWith('/server-status')) data={phase:'Ready',serverVersion:'test',plugins:[]};
   else if(url.pathname.includes('/health')) { status=503;data={error:'local UI fixture'}; }
   else if(url.pathname.includes('auth/login')) data=url.pathname.startsWith('/operating/') ? {token:'ui-test',user:{username:'ui-test',role:'view',scope_type:'all',scope_ref:''}} : {access_token:'ui-test',username:'ui-test'};
-  else if(url.pathname==='/api/notes/' && route.request().method()==='POST') data={id:1,content:JSON.parse(route.request().postData()).content,created_at:'2026-11-17T00:00:00Z'};
+  else if(url.pathname.endsWith('/api/notes/') && route.request().method()==='POST') data={id:1,content:JSON.parse(route.request().postData()).content,created_at:'2026-11-17T00:00:00Z'};
   else if(url.pathname.includes('/session') || url.pathname.includes('/auth/me')) { status=401;data={detail:'UI test'}; }
   else if(url.pathname.includes('/cron/')) data={nextRuns:[],description:'test'};
   return route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
@@ -51,7 +60,7 @@ async function mock(context) {
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
- const out=path.join(root,'.local/validation/screenshots');fs.mkdirSync(out,{recursive:true});
+ const out=path.join(root,releaseMode?'.local/validation/release-screenshots':'.local/validation/screenshots');fs.mkdirSync(out,{recursive:true});
  const report=[];
  try {
   for(const mode of [{theme:'light',width:1440},{theme:'dark',width:1440},{theme:'dark',width:375}]) {
@@ -60,7 +69,7 @@ async function mock(context) {
     await mock(context);
     await context.addInitScript(()=>localStorage.setItem('memonest.helpShown','1'));
     const page=await context.newPage();const errors=[];page.on('pageerror',err=>errors.push(String(err)));
-    await page.goto(base+url);await page.locator(ready).first().waitFor();await page.waitForTimeout(150);
+    await page.goto(base+(releaseMode&&name==='bali'?'/demo-app/':url));await page.locator(ready).first().waitFor();await page.waitForTimeout(150);
     const result=await page.evaluate(()=>({
      bg:getComputedStyle(document.body).backgroundColor,
      token:getComputedStyle(document.documentElement).getPropertyValue('--ws-bg').trim(),
@@ -78,7 +87,7 @@ async function mock(context) {
     await context.close();
    }
   }
-  fs.writeFileSync(path.join(root,'.local/validation/browser.json'),JSON.stringify(report,null,2));
+  fs.writeFileSync(path.join(root,releaseMode?'.local/validation/release-browser.json':'.local/validation/browser.json'),JSON.stringify(report,null,2));
   // 카탈로그: 명시적 테마가 OS보다 우선, 저장·키보드 포커스·dialog 복귀.
   let context=await browser.newContext({colorScheme:'dark'});await mock(context);
   let page=await context.newPage();await page.goto(base+'/standard/examples/catalog.html');
@@ -91,7 +100,7 @@ async function mock(context) {
   await context.close();console.log('OK catalog theme persistence, focus, dialog');
   // bali 실제 React UI의 mock 로그인과 메모 저장.
   context=await browser.newContext({colorScheme:'dark'});await mock(context);page=await context.newPage();
-  await page.goto(base+'/bali/');await page.locator('#username').fill('ui-test');await page.locator('#password').fill('local-test');
+  await page.goto(base+(releaseMode?'/demo-app/':'/bali/'));await page.locator('#username').fill('ui-test');await page.locator('#password').fill('local-test');
   await page.getByRole('button',{name:'로그인',exact:true}).click();await page.locator('textarea').fill('공통 UI 저장 확인');
   await page.getByRole('button',{name:/저장/}).click();await page.getByText('공통 UI 저장 확인',{exact:true}).waitFor();
   await page.getByRole('button',{name:'로그아웃'}).click();await page.locator('#username').waitFor();await context.close();console.log('OK bali mocked login/save/logout');
@@ -113,9 +122,10 @@ async function mock(context) {
   await page.goto(base+'/pangyo/');await page.locator('#add-note').click();await page.locator('#name-input').fill('Dark 모바일');await page.locator('#name-input').press('Enter');
   await page.locator('#editor').fill('# 모바일 메모');await page.waitForFunction(()=>document.getElementById('save-status').textContent==='LOCAL SAVED');
   await page.reload();assert.equal(await page.locator('#editor').inputValue(),'# 모바일 메모');
+  if(releaseMode) { await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();await context.setOffline(true);await page.reload();assert.equal(await page.locator('#editor').inputValue(),'# 모바일 메모');assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(18, 18, 18)');await context.setOffline(false); }
   const split=page.locator('#split-btn');if(await split.isVisible()) await split.click();
   const editorMode=page.locator('#toggle-btn');if(!(await page.locator('#more-actions').isVisible()) && await editorMode.count()) await editorMode.click();
   await page.locator('#more-actions summary').click();const download=page.waitForEvent('download');await page.locator('#export-btn').click();const file=await download;assert(file.suggestedFilename().endsWith('.md'));await context.close();console.log('OK pangyo Dark mobile save/reload/Markdown export');
-  fs.writeFileSync(path.join(root,'.local/validation/browser.json'),JSON.stringify(report,null,2));
+  fs.writeFileSync(path.join(root,releaseMode?'.local/validation/release-browser.json':'.local/validation/browser.json'),JSON.stringify(report,null,2));
  } finally {await browser.close();server.close();}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});
