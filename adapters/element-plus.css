@@ -1,0 +1,9 @@
+:root.ws-project-gimpo {
+  --el-color-primary: var(--ws-accent);
+  --el-bg-color: var(--ws-bg);
+  --el-text-color-primary: var(--ws-text);
+  --el-border-color: var(--ws-border);
+  --el-fill-color-light: var(--ws-panel);
+  --el-menu-bg-color: var(--ws-panel);
+  --el-menu-text-color: var(--ws-text);
+}

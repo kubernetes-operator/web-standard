@@ -1,0 +1,31 @@
+:root, .ws-theme-light {
+  --ws-bg: #ffffff;
+  --ws-panel: #f8f8f8;
+  --ws-text: #1b1b1b;
+  --ws-muted: #666666;
+  --ws-border: #dedede;
+  --ws-accent: #303030;
+  --ws-success: #217346;
+  --ws-warning: #8a6400;
+  --ws-danger: #aa3030;
+  --ws-font: system-ui, -apple-system,
+    'Malgun Gothic', 'Apple SD Gothic Neo',
+    sans-serif;
+  --ws-space-1: 4px;
+  --ws-space-2: 8px;
+  --ws-space-3: 16px;
+  --ws-space-4: 24px;
+  --ws-radius: 4px;
+}
+
+.ws-theme-dark {
+  --ws-bg: #0f1419;
+  --ws-panel: #171d26;
+  --ws-text: #d7e0ea;
+  --ws-muted: #7d8b9c;
+  --ws-border: #263140;
+  --ws-accent: #4f9cf9;
+  --ws-success: #2ecc71;
+  --ws-warning: #f1c40f;
+  --ws-danger: #e74c3c;
+}

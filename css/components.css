@@ -1,0 +1,55 @@
+.ws-app {
+  box-sizing: border-box;
+  font-family: var(--ws-font);
+  background: var(--ws-bg);
+  color: var(--ws-text);
+}
+
+.ws-app *,
+.ws-app *::before,
+.ws-app *::after {
+  box-sizing: border-box;
+}
+
+.ws-app .ws-card {
+  padding: var(--ws-space-3);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius);
+  background: var(--ws-panel);
+}
+
+.ws-app .ws-button {
+  padding: var(--ws-space-2) var(--ws-space-3);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius);
+  color: var(--ws-text);
+  background: var(--ws-panel);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ws-app .ws-input {
+  min-height: 36px;
+  padding: var(--ws-space-2);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius);
+  background: var(--ws-bg);
+  color: var(--ws-text);
+  font: inherit;
+}
+
+.ws-app :is(.ws-button, .ws-input):focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: 2px;
+}
+
+.ws-app .ws-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ws-app .ws-table :is(th, td) {
+  padding: var(--ws-space-2);
+  text-align: left;
+  border-bottom: 1px solid var(--ws-border);
+}

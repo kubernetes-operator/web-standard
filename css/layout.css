@@ -1,0 +1,23 @@
+.ws-app .ws-container {
+  width: min(100%, 1100px);
+  margin-inline: auto;
+  padding: var(--ws-space-3);
+}
+
+.ws-app .ws-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ws-space-3);
+}
+
+.ws-app .ws-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ws-space-3);
+}
+
+@media (max-width: 760px) {
+  .ws-app .ws-grid {
+    grid-template-columns: 1fr;
+  }
+}

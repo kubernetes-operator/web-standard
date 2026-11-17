@@ -1,0 +1,8 @@
+:root.ws-project-pangyo {
+  --paper: var(--ws-bg);
+  --ink: var(--ws-text);
+  --muted: var(--ws-muted);
+  --hairline: var(--ws-border);
+  --panel: var(--ws-panel);
+  --font: var(--ws-font);
+}

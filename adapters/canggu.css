@@ -1,0 +1,11 @@
+:root.ws-project-canggu {
+  --bg: var(--ws-bg);
+  --panel: var(--ws-panel);
+  --fg: var(--ws-text);
+  --muted: var(--ws-muted);
+  --border: var(--ws-border);
+  --accent: var(--ws-accent);
+  --ok: var(--ws-success);
+  --warn: var(--ws-warning);
+  --crit: var(--ws-danger);
+}
