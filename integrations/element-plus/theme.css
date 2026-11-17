@@ -1,0 +1,92 @@
+/* Element Plus 파생색과 semantic 상태까지 같은 토큰으로 연결한다. */
+:root.ws-project-gimpo {
+  --el-font-family: var(--ws-font);
+  --el-font-size-base: var(--ws-text-md);
+  --el-border-radius-base: var(--ws-radius);
+  --el-color-primary: var(--ws-accent);
+  --el-color-primary-light-3: color-mix(in srgb, var(--ws-accent) 70%, var(--ws-bg));
+  --el-color-primary-light-5: color-mix(in srgb, var(--ws-accent) 50%, var(--ws-bg));
+  --el-color-primary-light-7: color-mix(in srgb, var(--ws-accent) 30%, var(--ws-bg));
+  --el-color-primary-light-8: color-mix(in srgb, var(--ws-accent) 20%, var(--ws-bg));
+  --el-color-primary-light-9: var(--ws-info-bg);
+  --el-color-primary-dark-2: var(--ws-accent-hover);
+  --el-color-white: var(--ws-on-accent);
+  --el-bg-color: var(--ws-bg);
+  --el-bg-color-page: var(--ws-panel);
+  --el-bg-color-overlay: var(--ws-bg);
+  --el-text-color-primary: var(--ws-text);
+  --el-text-color-regular: var(--ws-text);
+  --el-text-color-secondary: var(--ws-muted);
+  --el-text-color-placeholder: var(--ws-muted);
+  --el-text-color-disabled: var(--ws-muted);
+  --el-border-color: var(--ws-border);
+  --el-border-color-light: var(--ws-border);
+  --el-border-color-lighter: var(--ws-border);
+  --el-border-color-extra-light: var(--ws-border);
+  --el-border-color-dark: var(--ws-border);
+  --el-fill-color: var(--ws-hover);
+  --el-fill-color-light: var(--ws-panel);
+  --el-fill-color-lighter: var(--ws-panel);
+  --el-fill-color-extra-light: var(--ws-panel);
+  --el-fill-color-dark: var(--ws-hover);
+  --el-fill-color-darker: var(--ws-hover);
+  --el-fill-color-blank: var(--ws-bg);
+  --el-mask-color: var(--ws-overlay);
+  --el-mask-color-extra-light: var(--ws-overlay);
+  --el-disabled-bg-color: var(--ws-panel);
+  --el-disabled-text-color: var(--ws-muted);
+  --el-disabled-border-color: var(--ws-border);
+  --el-menu-bg-color: var(--ws-panel);
+  --el-menu-text-color: var(--ws-text);
+  --el-menu-active-color: var(--ws-accent);
+  --el-menu-hover-bg-color: var(--ws-hover);
+}
+.ws-project-gimpo .el-button--primary { --el-button-text-color: var(--ws-on-accent); --el-button-hover-text-color: var(--ws-on-accent); --el-button-active-text-color: var(--ws-on-accent); --el-button-disabled-text-color: var(--ws-on-accent); }
+.ws-project-gimpo .el-aside { background: var(--ws-panel); border-right: 1px solid var(--ws-border); }
+.ws-project-gimpo .ws-brand { color: var(--ws-text); }
+.ws-project-gimpo .ws-brand-subtitle { color: var(--ws-muted); }
+.ws-project-gimpo .el-header { border-bottom: 1px solid var(--ws-border); }
+.ws-project-gimpo .el-main { background: var(--ws-bg); }
+.ws-project-gimpo .log-viewer { background: var(--ws-log-bg); color: var(--ws-log-text); }
+@media (max-width: 760px) { .ws-project-gimpo .el-aside { width: 148px !important; } .ws-project-gimpo .el-main { padding: 12px; } }
+
+:root.ws-project-gimpo {
+  --el-color-success: var(--ws-success);
+  --el-color-success-light-3: color-mix(in srgb, var(--ws-success) 70%, var(--ws-bg));
+  --el-color-success-light-5: color-mix(in srgb, var(--ws-success) 50%, var(--ws-bg));
+  --el-color-success-light-7: color-mix(in srgb, var(--ws-success) 30%, var(--ws-bg));
+  --el-color-success-light-8: color-mix(in srgb, var(--ws-success) 20%, var(--ws-bg));
+  --el-color-success-light-9: color-mix(in srgb, var(--ws-success) 10%, var(--ws-bg));
+  --el-color-success-dark-2: var(--ws-success);
+  --el-color-warning: var(--ws-warning);
+  --el-color-warning-light-3: color-mix(in srgb, var(--ws-warning) 70%, var(--ws-bg));
+  --el-color-warning-light-5: color-mix(in srgb, var(--ws-warning) 50%, var(--ws-bg));
+  --el-color-warning-light-7: color-mix(in srgb, var(--ws-warning) 30%, var(--ws-bg));
+  --el-color-warning-light-8: color-mix(in srgb, var(--ws-warning) 20%, var(--ws-bg));
+  --el-color-warning-light-9: color-mix(in srgb, var(--ws-warning) 10%, var(--ws-bg));
+  --el-color-warning-dark-2: var(--ws-warning);
+  --el-color-danger: var(--ws-danger);
+  --el-color-danger-light-3: color-mix(in srgb, var(--ws-danger) 70%, var(--ws-bg));
+  --el-color-danger-light-5: color-mix(in srgb, var(--ws-danger) 50%, var(--ws-bg));
+  --el-color-danger-light-7: color-mix(in srgb, var(--ws-danger) 30%, var(--ws-bg));
+  --el-color-danger-light-8: color-mix(in srgb, var(--ws-danger) 20%, var(--ws-bg));
+  --el-color-danger-light-9: color-mix(in srgb, var(--ws-danger) 10%, var(--ws-bg));
+  --el-color-danger-dark-2: var(--ws-danger);
+  --el-color-error: var(--ws-danger);
+  --el-color-error-light-3: color-mix(in srgb, var(--ws-danger) 70%, var(--ws-bg));
+  --el-color-error-light-5: color-mix(in srgb, var(--ws-danger) 50%, var(--ws-bg));
+  --el-color-error-light-7: color-mix(in srgb, var(--ws-danger) 30%, var(--ws-bg));
+  --el-color-error-light-8: color-mix(in srgb, var(--ws-danger) 20%, var(--ws-bg));
+  --el-color-error-light-9: color-mix(in srgb, var(--ws-danger) 10%, var(--ws-bg));
+  --el-color-error-dark-2: var(--ws-danger);
+  --el-color-info: var(--ws-muted);
+  --el-color-info-light-3: color-mix(in srgb, var(--ws-muted) 70%, var(--ws-bg));
+  --el-color-info-light-5: color-mix(in srgb, var(--ws-muted) 50%, var(--ws-bg));
+  --el-color-info-light-7: color-mix(in srgb, var(--ws-muted) 30%, var(--ws-bg));
+  --el-color-info-light-8: color-mix(in srgb, var(--ws-muted) 20%, var(--ws-bg));
+  --el-color-info-light-9: color-mix(in srgb, var(--ws-muted) 10%, var(--ws-bg));
+  --el-color-info-dark-2: var(--ws-muted);
+}
+
+.ws-project-gimpo :is(.el-dialog, .el-message-box) { max-width: calc(100vw - 24px); }
+@media (max-width: 760px) { .ws-project-gimpo .page-header { flex-wrap: wrap; gap: 8px; } .ws-project-gimpo .el-header { padding-inline: 12px; gap: 8px; flex-wrap: wrap; } }

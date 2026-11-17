@@ -1,0 +1,15 @@
+/* 공통 크기: 앱의 업무 레이아웃과 편집기 치수는 변경하지 않는다. */
+:root, .ws-theme-light, .ws-theme-dark {
+  --ws-font: system-ui, -apple-system, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  --ws-font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'D2Coding', monospace;
+  --ws-text-sm: 12px;
+  --ws-text-md: 14px;
+  --ws-text-lg: 18px;
+  --ws-space-1: 4px;
+  --ws-space-2: 8px;
+  --ws-space-3: 16px;
+  --ws-space-4: 24px;
+  --ws-radius: 6px;
+  --ws-radius-lg: 10px;
+  --ws-content-width: 1100px;
+}

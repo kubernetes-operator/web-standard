@@ -1,0 +1,20 @@
+:root.ws-project-tashkent {
+}
+html.ws-project-tashkent body { font-family: var(--ws-font); background: var(--ws-bg); color: var(--ws-text); }
+.ws-project-tashkent header { background: var(--ws-panel); color: var(--ws-text); border-bottom: 1px solid var(--ws-border); padding: 16px 20px; }
+.ws-project-tashkent header h1 { font-size: var(--ws-text-lg); }
+.ws-project-tashkent nav { display: flex; gap: 12px; flex-wrap: wrap; }
+.ws-project-tashkent nav a { color: var(--ws-link); }
+.ws-project-tashkent main { max-width: var(--ws-content-width); }
+.ws-project-tashkent .card { background: var(--ws-panel); border-color: var(--ws-border); border-radius: var(--ws-radius-lg); }
+.ws-project-tashkent :is(input, select, textarea) { font: inherit; color: var(--ws-text); background: var(--ws-bg); border: 1px solid var(--ws-border); border-radius: var(--ws-radius); }
+.ws-project-tashkent :is(button, .btn) { background: var(--ws-accent); color: var(--ws-on-accent); border: 1px solid var(--ws-accent); border-radius: var(--ws-radius); }
+.ws-project-tashkent :is(th, td) { border-color: var(--ws-border); }
+.ws-project-tashkent th { background: var(--ws-panel); color: var(--ws-muted); }
+.ws-project-tashkent .hint { color: var(--ws-muted); }
+@media (max-width: 760px) { .ws-project-tashkent .grid3 { grid-template-columns: 1fr; } .ws-project-tashkent main { overflow-x: auto; } .ws-project-tashkent header { padding: 12px; } }
+
+.ws-project-tashkent body { font-size: var(--ws-text-md); }
+.ws-project-tashkent :is(button, select, input:not([type="checkbox"]):not([type="radio"]), textarea) { font-family: var(--ws-font); }
+.ws-project-tashkent :is(button, select, input:not([type="checkbox"]):not([type="radio"]), textarea) { border-radius: var(--ws-radius); }
+.ws-project-tashkent input:not([type="checkbox"]):not([type="radio"]), .ws-project-tashkent textarea { background-color: var(--ws-bg); color: var(--ws-text); border-color: var(--ws-border); }

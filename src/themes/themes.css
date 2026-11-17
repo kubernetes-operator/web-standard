@@ -1,0 +1,80 @@
+:root, .ws-theme-light {
+  color-scheme: light;
+  --ws-bg: #ffffff;
+  --ws-panel: #f7f7f8;
+  --ws-text: #1a1a1a;
+  --ws-muted: #626b79;
+  --ws-border: #d4d8de;
+  --ws-accent: #2563eb;
+  --ws-accent-hover: #1d4ed8;
+  --ws-on-accent: #ffffff;
+  --ws-success: #15803d;
+  --ws-success-bg: #eefbf2;
+  --ws-warning: #925200;
+  --ws-warning-bg: #fff7e0;
+  --ws-danger: #b91c1c;
+  --ws-danger-bg: #fff0f0;
+  --ws-danger-border: #edb4b4;
+  --ws-info-bg: #eff6ff;
+  --ws-hover: #eceff3;
+  --ws-selected: #dbeafe;
+  --ws-overlay: rgba(15, 23, 42, .5);
+  --ws-shadow: 0 2px 10px rgb(15 23 42 / .08);
+  --ws-link: #1d4ed8;
+  --ws-log-bg: #171d26;
+  --ws-log-text: #d7e0ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.ws-theme-light):not(.ws-theme-dark) {
+  color-scheme: dark;
+  --ws-bg: #121212;
+  --ws-panel: #1c1c1e;
+  --ws-text: #e5e5e5;
+  --ws-muted: #a0a9b7;
+  --ws-border: #454b55;
+  --ws-accent: #60a5fa;
+  --ws-accent-hover: #93c5fd;
+  --ws-on-accent: #101827;
+  --ws-success: #4ade80;
+  --ws-success-bg: #142c20;
+  --ws-warning: #fbbf24;
+  --ws-warning-bg: #332a12;
+  --ws-danger: #f87171;
+  --ws-danger-bg: #351b20;
+  --ws-danger-border: #87424c;
+  --ws-info-bg: #182b42;
+  --ws-hover: #292d33;
+  --ws-selected: #203b60;
+  --ws-overlay: rgba(0, 0, 0, .65);
+  --ws-shadow: 0 2px 10px rgb(0 0 0 / .25);
+  --ws-link: #93c5fd;
+  --ws-log-bg: #171d26;
+  --ws-log-text: #d7e0ea;
+  }
+}
+.ws-theme-dark {
+  color-scheme: dark;
+  --ws-bg: #121212;
+  --ws-panel: #1c1c1e;
+  --ws-text: #e5e5e5;
+  --ws-muted: #a0a9b7;
+  --ws-border: #454b55;
+  --ws-accent: #60a5fa;
+  --ws-accent-hover: #93c5fd;
+  --ws-on-accent: #101827;
+  --ws-success: #4ade80;
+  --ws-success-bg: #142c20;
+  --ws-warning: #fbbf24;
+  --ws-warning-bg: #332a12;
+  --ws-danger: #f87171;
+  --ws-danger-bg: #351b20;
+  --ws-danger-border: #87424c;
+  --ws-info-bg: #182b42;
+  --ws-hover: #292d33;
+  --ws-selected: #203b60;
+  --ws-overlay: rgba(0, 0, 0, .65);
+  --ws-shadow: 0 2px 10px rgb(0 0 0 / .25);
+  --ws-link: #93c5fd;
+  --ws-log-bg: #171d26;
+  --ws-log-text: #d7e0ea;
+}

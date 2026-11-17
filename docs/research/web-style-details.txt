@@ -1,0 +1,204 @@
+WEB STANDARD - STYLE ANALYSIS
+
+============================================================
+canggu/web/src/styles.css
+[CSS 변수]
+  --bg: #0f1419
+  --panel: #171d26
+  --border: #263140
+  --fg: #d7e0ea
+  --muted: #7d8b9c
+  --accent: #4f9cf9
+  --ok: #2ecc71
+  --warn: #f1c40f
+  --crit: #e74c3c
+[CSS 선택자]
+  :root
+  body
+  .app
+  .mono
+  header
+  header h1
+  header h1.brand
+  header h1.brand:hover
+  header .sub
+  .spacer
+  select, button
+  button:hover
+  button.primary
+  .err
+  .stale-badge
+  .controls
+  .controls .mode, .controls .freeze
+  .mode.ACTIVE b
+  .mode.OBSERVE b
+  .freeze.on
+  .stat
+  .overview
+  .tile
+  .tile .tile-v
+  .tile .tile-l
+  .tile .tile-v.crit
+  .tile .tile-v.warn
+  .tile.score.sok
+  .tile.score.swarn
+  .tile.score.scrit
+  .tile.score.sok .tile-v
+  .tile.score.swarn .tile-v
+  .tile.score.scrit .tile-v
+  .grid
+  .panel
+[반응형 설정]
+  @media (max-width: 900px)
+  @media (max-width: 1100px)
+
+============================================================
+canggu/web/src/main.tsx
+[UI 클래스]
+[스타일 Import]
+  import "./styles.css";
+
+============================================================
+canggu/web/src/App.tsx
+[UI 클래스]
+  access-form
+  app
+  app login-wrap
+  arrow
+  badge
+  badge gitops
+  badge warn
+  brand
+  controls
+  edit-actions
+  edit-grid
+  empty
+  err
+  ev-msg muted
+  feed
+  flow
+  flows
+  grid
+  issue-detail
+  issue-detail mono
+  issue-foot
+  issue-title
+  login
+  modal
+  modal-backdrop
+  mono
+  mono edit-target
+  mono ev-msg
+  muted
+  node gw
+  node host
+  node route
+  node svc
+  op-bar
+  op-detail
+[스타일 Import]
+
+============================================================
+gimpo/frontend/src/styles.css
+[CSS 변수]
+[CSS 선택자]
+  #app
+  .page-header
+  .page-header h2
+  .toolbar
+  .mono
+  .log-viewer
+  .stat-cards
+[반응형 설정]
+
+============================================================
+gimpo/frontend/src/main.ts
+[UI 클래스]
+[스타일 Import]
+  import ElementPlus from 'element-plus';
+  import 'element-plus/dist/index.css';
+  import * as ElementPlusIconsVue from '@element-plus/icons-vue';
+  import './styles.css';
+
+============================================================
+gimpo/frontend/src/layout/DashboardLayout.vue
+[UI 클래스]
+[스타일 Import]
+[Element Plus 태그]
+  el-aside
+  el-container
+  el-header
+  el-icon
+  el-main
+  el-menu
+  el-menu-item
+  el-tag
+
+============================================================
+pangyo/apps/web/src/ui/main.css
+[CSS 변수]
+  --paper: #ffffff
+  --ink: #1b1b1b
+  --muted: #666666
+  --hairline: #dedede
+  --panel: #f8f8f8
+  --unit: 12px
+  --font: system-ui, -apple-system, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif
+[CSS 선택자]
+  :root
+  .account-dialog
+  .account-dialog::backdrop
+  .account-head
+  .account-head h2
+  .account-dialog h3
+  .account-form
+  .account-form label
+  .account-form input
+  .account-dialog button.primary
+  .account-dialog button.link
+  .account-dialog .error
+  .account-dialog .muted
+  .account-who
+  .quota
+  .pairing-code
+  .device-list
+  #sync-status
+  .sync-banner
+  .sync-banner p
+  .sync-banner[hidden]
+  .sync-banner.locked
+  .sync-banner.conflict
+  .sync-banner.error
+  .sync-banner pre
+  .sync-banner .toolbar button
+  body.note-locked #editor,body.note-locked #title
+  .account-form label.inline
+  #token-created
+  .related-panel
+  .related-panel summary
+  .related-panel ul
+  .related-panel li button
+  .related-panel li small
+  .callout
+[반응형 설정]
+  @media(max-width:760px)
+  @media(prefers-reduced-motion:reduce)
+  @media(hover:none)
+  @media(max-width:760px)
+  @media(max-width:760px)
+
+============================================================
+pangyo/apps/web/src/main.ts
+[UI 클래스]
+[스타일 Import]
+  import './ui/main.css';
+
+============================================================
+pangyo/apps/web/src/ui/app.ts
+[UI 클래스]
+  danger-text
+  row-menu
+  trash-item
+  tree-menu
+  tree-row
+[스타일 Import]

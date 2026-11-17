@@ -1,0 +1,121 @@
+/* 실제 빌드/정적 화면 검사. API는 브라우저에서만 mock하며 운영 서버에 접속하지 않는다. */
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+const assert = require('node:assert/strict');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || '../../pangyo/node_modules/playwright');
+const root = path.resolve(__dirname, '..');
+const workspace = path.dirname(root);
+const mounts = [
+ ['/operating/', 'canggu/web/dist'], ['/velero/', 'gimpo/frontend/dist'], ['/bali/', 'bali/demo-app/web/build'],
+ ['/pangyo/', 'pangyo/apps/web/dist'], ['/seoul/', 'seoul/apps/k8s-cluster-monitor/frontend/static'],
+ ['/seongnam/', 'seongnam/dashboard'], ['/tashkent/static/', 'tashkent/3d-model-factory/portal/app/static'],
+ ['/standard/', 'web-standard'],
+];
+const mime = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
+const fixture = {'/samsung/': 'samsung.html', '/tashkent/': 'tashkent.html'};
+const server = http.createServer((req,res) => {
+ try {
+  const pathname = decodeURIComponent(new URL(req.url,'http://local').pathname);
+  let file;
+  if (fixture[pathname]) file = path.join(root,'.local/fixtures',fixture[pathname]);
+  else {
+   const mount = mounts.find(([prefix]) => pathname.startsWith(prefix));
+   if (!mount) { res.writeHead(404);res.end();return; }
+   const base = path.resolve(workspace,mount[1]);
+   file = path.resolve(base,pathname.slice(mount[0].length) || 'index.html');
+   if (!file.startsWith(base+path.sep) && file !== base) throw Error('invalid path');
+   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file=path.join(file,'index.html');
+   if (!fs.existsSync(file) && !path.extname(file)) file=path.join(base,'index.html');
+  }
+  res.writeHead(200,{'Content-Type':mime[path.extname(file)] || 'application/octet-stream'});res.end(fs.readFileSync(file));
+ } catch (_) { res.writeHead(404);res.end(); }
+});
+const samples = [ ['bali','/bali/','input#username'],['canggu','/operating/','.login input'],['gimpo','/velero/overview','.el-main'],['pangyo','/pangyo/','#add-note'],['samsung','/samsung/','.auth-card'],['seongnam','/seongnam/','.topbar'],['seoul','/seoul/','.topbar'],['tashkent','/tashkent/','input[name="name"]'] ];
+async function mock(context) {
+ await context.route('**/*', async route => {
+  const url=new URL(route.request().url());
+  if(url.hostname!=='127.0.0.1') return route.abort();
+  if (!url.pathname.includes('/api/') && !url.pathname.startsWith('/api')) return route.continue();
+  let data=[];let status=200;
+  if(url.pathname.endsWith('/server-status')) data={phase:'Ready',serverVersion:'test',plugins:[]};
+  else if(url.pathname.includes('/health')) { status=503;data={error:'local UI fixture'}; }
+  else if(url.pathname.includes('auth/login')) data=url.pathname.startsWith('/operating/') ? {token:'ui-test',user:{username:'ui-test',role:'view',scope_type:'all',scope_ref:''}} : {access_token:'ui-test',username:'ui-test'};
+  else if(url.pathname==='/api/notes/' && route.request().method()==='POST') data={id:1,content:JSON.parse(route.request().postData()).content,created_at:'2026-11-17T00:00:00Z'};
+  else if(url.pathname.includes('/session') || url.pathname.includes('/auth/me')) { status=401;data={detail:'UI test'}; }
+  else if(url.pathname.includes('/cron/')) data={nextRuns:[],description:'test'};
+  return route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
+ });
+}
+(async()=> {
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const base='http://127.0.0.1:'+server.address().port;
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const out=path.join(root,'.local/validation/screenshots');fs.mkdirSync(out,{recursive:true});
+ const report=[];
+ try {
+  for(const mode of [{theme:'light',width:1440},{theme:'dark',width:1440},{theme:'dark',width:375}]) {
+   for(const [name,url,ready] of samples) {
+    const context=await browser.newContext({viewport:{width:mode.width,height:900},colorScheme:mode.theme,locale:'ko-KR'});
+    await mock(context);
+    await context.addInitScript(()=>localStorage.setItem('memonest.helpShown','1'));
+    const page=await context.newPage();const errors=[];page.on('pageerror',err=>errors.push(String(err)));
+    await page.goto(base+url);await page.locator(ready).first().waitFor();await page.waitForTimeout(150);
+    const result=await page.evaluate(()=>({
+     bg:getComputedStyle(document.body).backgroundColor,
+     token:getComputedStyle(document.documentElement).getPropertyValue('--ws-bg').trim(),
+     font:getComputedStyle(document.body).fontFamily,
+     scope:document.documentElement.className,
+     overflow:document.documentElement.scrollWidth>innerWidth+1,
+    }));
+    assert.match(result.token,mode.theme==='dark'?/^#121212$/:/^#fff(?:fff)?$/,name+' theme token');
+    assert.equal(result.bg,mode.theme==='dark'?'rgb(18, 18, 18)':'rgb(255, 255, 255)',name+' body theme');
+    assert.match(result.font,/system-ui/,name+' common font');
+    assert.equal(errors.length,0,name+' runtime errors: '+errors.join('\n'));
+    await page.screenshot({path:path.join(out,`${name}-${mode.theme}-${mode.width}.png`),fullPage:true});
+    report.push({name,...mode,...result});
+    console.log('OK screen',name,mode.theme,mode.width,result.overflow?'(horizontal overflow)':'');
+    await context.close();
+   }
+  }
+  fs.writeFileSync(path.join(root,'.local/validation/browser.json'),JSON.stringify(report,null,2));
+  // 카탈로그: 명시적 테마가 OS보다 우선, 저장·키보드 포커스·dialog 복귀.
+  let context=await browser.newContext({colorScheme:'dark'});await mock(context);
+  let page=await context.newPage();await page.goto(base+'/standard/examples/catalog.html');
+  await page.selectOption('[data-ws-theme-select]','light');await page.reload();
+  assert.equal(await page.locator('html').getAttribute('data-ws-theme'),'light');
+  await page.locator('#open-dialog').click();assert(await page.locator('dialog').isVisible());
+  await page.keyboard.press('Escape');assert(!(await page.locator('dialog').isVisible()));
+  assert(await page.locator('#open-dialog').evaluate(e=>e===document.activeElement));
+  await page.locator('#name').focus();assert.notEqual(await page.locator('#name').evaluate(e=>getComputedStyle(e).outlineStyle),'none');
+  await context.close();console.log('OK catalog theme persistence, focus, dialog');
+  // bali 실제 React UI의 mock 로그인과 메모 저장.
+  context=await browser.newContext({colorScheme:'dark'});await mock(context);page=await context.newPage();
+  await page.goto(base+'/bali/');await page.locator('#username').fill('ui-test');await page.locator('#password').fill('local-test');
+  await page.getByRole('button',{name:'로그인',exact:true}).click();await page.locator('textarea').fill('공통 UI 저장 확인');
+  await page.getByRole('button',{name:/저장/}).click();await page.getByText('공통 UI 저장 확인',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'로그아웃'}).click();await page.locator('#username').waitFor();await context.close();console.log('OK bali mocked login/save/logout');
+  // canggu 실제 로그인·읽기 전용 화면·비밀번호 변경 창·로그아웃(mock API).
+  context=await browser.newContext({colorScheme:'light'});await mock(context);page=await context.newPage();
+  await page.goto(base+'/operating/');await page.getByPlaceholder('아이디').fill('ui-test');await page.getByPlaceholder('비밀번호',{exact:true}).fill('local-test');
+  await page.getByRole('button',{name:'로그인',exact:true}).click();await page.getByText(/ui-test.*읽기전용/).waitFor();
+  await page.getByRole('button',{name:'비밀번호 변경',exact:true}).click();await page.locator('.modal').waitFor();
+  await page.locator('.modal').getByRole('button',{name:/취소|닫기/}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();await page.locator('.login').waitFor();await context.close();console.log('OK canggu mocked login/modal/logout');
+  // Element Plus Dialog + body에 표시되는 Select 팝업의 Dark 토큰 확인.
+  context=await browser.newContext({colorScheme:'dark',viewport:{width:375,height:900}});await mock(context);page=await context.newPage();
+  await page.goto(base+'/velero/schedules');await page.getByRole('button',{name:'스케줄 생성'}).click();await page.getByRole('dialog').waitFor();
+  const dialog=await page.locator('.el-dialog').boundingBox();assert(dialog.width<=375,'mobile dialog width');
+  assert.equal(await page.locator('.el-dialog').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(18, 18, 18)');
+  const selects=page.locator('.el-dialog .el-select');if(await selects.count()) { await selects.first().click();await page.locator('.el-select__popper:visible').first().waitFor();assert.equal(await page.locator('.el-select__popper:visible').first().evaluate(e=>getComputedStyle(e).getPropertyValue('--ws-bg').trim()),'#121212');await page.keyboard.press('Escape'); }
+  await page.getByRole('button',{name:'취소',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});await context.close();console.log('OK gimpo mobile Dark dialog/popup/cancel');
+  // pangyo 모바일 Dark에서 실제 IndexedDB 저장과 다운로드.
+  context=await browser.newContext({colorScheme:'dark',viewport:{width:375,height:900}});await mock(context);await context.addInitScript(()=>localStorage.setItem('memonest.helpShown','1'));page=await context.newPage();
+  await page.goto(base+'/pangyo/');await page.locator('#add-note').click();await page.locator('#name-input').fill('Dark 모바일');await page.locator('#name-input').press('Enter');
+  await page.locator('#editor').fill('# 모바일 메모');await page.waitForFunction(()=>document.getElementById('save-status').textContent==='LOCAL SAVED');
+  await page.reload();assert.equal(await page.locator('#editor').inputValue(),'# 모바일 메모');
+  const split=page.locator('#split-btn');if(await split.isVisible()) await split.click();
+  const editorMode=page.locator('#toggle-btn');if(!(await page.locator('#more-actions').isVisible()) && await editorMode.count()) await editorMode.click();
+  await page.locator('#more-actions summary').click();const download=page.waitForEvent('download');await page.locator('#export-btn').click();const file=await download;assert(file.suggestedFilename().endsWith('.md'));await context.close();console.log('OK pangyo Dark mobile save/reload/Markdown export');
+  fs.writeFileSync(path.join(root,'.local/validation/browser.json'),JSON.stringify(report,null,2));
+ } finally {await browser.close();server.close();}
+})().catch(error=>{console.error(error);server.close();process.exitCode=1;});

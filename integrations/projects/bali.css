@@ -1,0 +1,21 @@
+:root.ws-project-bali {
+  --color-bg: var(--ws-bg);
+  --color-surface: var(--ws-panel);
+  --color-border: var(--ws-border);
+  --color-border-focus: var(--ws-accent);
+  --color-text-primary: var(--ws-text);
+  --color-text-sub: var(--ws-muted);
+  --color-accent: var(--ws-accent);
+  --color-accent-hover: var(--ws-accent-hover);
+  --color-danger: var(--ws-danger);
+  --color-success: var(--ws-success);
+  --color-note-bg: var(--ws-panel);
+  --font-sans: var(--ws-font);
+  --font-mono: var(--ws-font-mono);
+  --radius-sm: var(--ws-radius);
+  --radius-md: var(--ws-radius-lg);
+  --radius-lg: var(--ws-radius-lg);
+  --shadow-card: var(--ws-shadow);
+}
+/* 인라인 스타일도 같은 semantic 토큰을 사용한다. */
+.ws-project-bali button:focus-visible, .ws-project-bali input:focus-visible, .ws-project-bali textarea:focus-visible { outline: 2px solid var(--ws-accent) !important; outline-offset: 2px; }

@@ -1,0 +1,12 @@
+{
+  "name": "@ai/web-standard",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Framework independent UI standard for /ai web applications",
+  "scripts": {
+    "build": "python3 scripts/build.py",
+    "check": "python3 scripts/build.py --check && python3 scripts/integrate.py --check && python3 -m unittest discover -s tests -p \"test_*.py\"",
+    "integrate": "python3 scripts/integrate.py --apply",
+    "preview": "python3 -m http.server 8099 --bind 127.0.0.1"
+  }
+}

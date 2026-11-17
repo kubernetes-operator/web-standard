@@ -1,0 +1,19 @@
+:root.ws-project-seongnam {
+  --bg: var(--ws-bg);
+  --fg: var(--ws-text);
+  --muted: var(--ws-muted);
+  --border: var(--ws-border);
+  --card-bg: var(--ws-panel);
+  --critical: var(--ws-danger);
+  --warning: var(--ws-warning);
+  --ok: var(--ws-success);
+  --info: var(--ws-accent);
+  --primary: var(--ws-accent);
+  --primary-fg: var(--ws-on-accent);
+}
+
+
+.ws-project-seongnam body { font-size: var(--ws-text-md); }
+.ws-project-seongnam :is(button, select, input:not([type="checkbox"]):not([type="radio"]), textarea) { font-family: var(--ws-font); }
+.ws-project-seongnam :is(button, select, input:not([type="checkbox"]):not([type="radio"]), textarea) { border-radius: var(--ws-radius); }
+.ws-project-seongnam input:not([type="checkbox"]):not([type="radio"]), .ws-project-seongnam textarea { background-color: var(--ws-bg); color: var(--ws-text); border-color: var(--ws-border); }

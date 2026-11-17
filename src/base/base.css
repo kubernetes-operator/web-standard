@@ -1,0 +1,21 @@
+/* 명시적으로 참여한 화면만 변경한다. display/hidden/높이/overflow는 보존한다. */
+html.ws-app body, .ws-app {
+  font-family: var(--ws-font);
+  color: var(--ws-text);
+  background-color: var(--ws-bg);
+}
+.ws-app, .ws-app *, .ws-app *::before, .ws-app *::after { box-sizing: border-box; }
+.ws-app :where(button, input, select, textarea) { font-family: var(--ws-font); }
+.ws-app :is(button, input, select, textarea, a, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: 2px;
+}
+.ws-app :where(button:disabled, input:disabled, select:disabled, textarea:disabled) { cursor: not-allowed; }
+.ws-app :where(input, textarea)::placeholder { color: var(--ws-muted); opacity: 1; }
+.ws-app :where(a) { color: var(--ws-link); }
+.ws-app :where(code, pre, .mono) { font-family: var(--ws-font-mono); }
+@media (prefers-reduced-motion: reduce) {
+  .ws-app *, .ws-app *::before, .ws-app *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+.ws-app :where(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea) { color: var(--ws-text); background-color: var(--ws-bg); border-color: var(--ws-border); }

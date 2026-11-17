@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "sha256": {
+    "dist/web-standard.css": "ed8f7f0ab483842c46fd51e235f3b46dc6d82330b63f5fe9b0ac8a86d6c6c681",
+    "dist/theme.js": "8c1d8f7d1c342d2bcbcf1b17013ef807a63e370108c8ec17a0a48aab492753ae",
+    "dist/projects/bali.css": "89eba747b1964d4f264a5a14f0e47197d3a863b73ed8cfad067583999a64e60c",
+    "dist/projects/canggu.css": "8982d21e3f883d7b1a75605ba54aaf07fc780468e3324555ae5aff9adc8231a8",
+    "dist/projects/gimpo.css": "f4e4f84d26292e8247476ca6d2b2c0f18772da2bbe5e432a32f253bbdc76ceb9",
+    "dist/projects/pangyo.css": "922dea3f31478806ffef8529804dfd85df387db62003187f6f23b063841aac87",
+    "dist/projects/samsung.css": "35c9ea5bd67725bb836780e414af394ca13d41734bbf9c403ab2a0e1d245d855",
+    "dist/projects/seongnam.css": "dc32b7aaa27a52c1a9125622c8103af1bddd8b748f0e39f2c4030137166554bf",
+    "dist/projects/seoul.css": "4d4fe1bb0b0e38b846835ca6c77b294bb1c16e2e2e149f5848743c135f27b551",
+    "dist/projects/tashkent.css": "d28c9ab33c6d66581308782e0609edeac51b3ba5e2c4b5f26b5b56e828ac6969"
+  }
+}

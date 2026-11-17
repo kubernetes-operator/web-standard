@@ -1,0 +1,37 @@
+{
+  "verified": "2026-11-17",
+  "applications": [
+    {
+      "project": "bali",
+      "ui": "demo-app/web"
+    },
+    {
+      "project": "canggu",
+      "ui": "web"
+    },
+    {
+      "project": "gimpo",
+      "ui": "frontend"
+    },
+    {
+      "project": "pangyo",
+      "ui": "apps/web"
+    },
+    {
+      "project": "samsung",
+      "ui": "operator/k8s_traffic_operator/dashboard/app.py"
+    },
+    {
+      "project": "seongnam",
+      "ui": "dashboard"
+    },
+    {
+      "project": "seoul",
+      "ui": "apps/k8s-cluster-monitor/frontend/static"
+    },
+    {
+      "project": "tashkent",
+      "ui": "3d-model-factory/portal/app"
+    }
+  ]
+}

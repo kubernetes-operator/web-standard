@@ -1,0 +1,69 @@
+웹 UI 현황 조사 | 기준: /ai
+파일 내용 대신 경로와 기술 사용 흔적을 기록합니다.
+
+=======================================================
+[canggu (React)] canggu/web
+  분석한 소스 파일: 7개
+  CSS/SCSS 파일: 1개
+    - canggu/web/src/styles.css
+  진입점 후보: 3개
+    - canggu/web/index.html
+    - canggu/web/src/App.tsx
+    - canggu/web/src/main.tsx
+  Layout/Header/Sidebar 이름의 파일: 0개
+  레이아웃/메뉴 코드 흔적: 1개
+    - canggu/web/src/App.tsx
+  CSS 변수 정의: 9개
+    예: --accent, --bg, --border, --crit, --fg, --muted, --ok, --panel, --warn
+
+=======================================================
+[gimpo (Vue/Element Plus)] gimpo/frontend
+  분석한 소스 파일: 27개
+  CSS/SCSS 파일: 1개
+    - gimpo/frontend/src/styles.css
+  진입점 후보: 3개
+    - gimpo/frontend/index.html
+    - gimpo/frontend/src/App.vue
+    - gimpo/frontend/src/main.ts
+  Layout/Header/Sidebar 이름의 파일: 1개
+    - gimpo/frontend/src/layout/DashboardLayout.vue
+  레이아웃/메뉴 코드 흔적: 0개
+  CSS 변수 정의: 0개
+  Element Plus 컴포넌트 사용 파일: 19개
+    - gimpo/frontend/src/api/client.ts
+    - gimpo/frontend/src/components/BackupSpecForm.vue
+    - gimpo/frontend/src/components/CronBuilder.vue
+    - gimpo/frontend/src/components/NamespaceSelector.vue
+    - gimpo/frontend/src/components/PhaseTag.vue
+    - gimpo/frontend/src/components/ResourceSelector.vue
+    - gimpo/frontend/src/components/ScheduleEditDialog.vue
+    - gimpo/frontend/src/components/ScheduleHistoryDialog.vue
+    - gimpo/frontend/src/components/VolumeOpTable.vue
+    - gimpo/frontend/src/components/YamlViewer.vue
+    - gimpo/frontend/src/layout/DashboardLayout.vue
+    - gimpo/frontend/src/main.ts
+    ... 외 7개
+  Element Plus 테마 변수 포함 파일: 0개
+
+=======================================================
+[pangyo (TypeScript/Tauri)] pangyo/apps/web
+  분석한 소스 파일: 43개
+  CSS/SCSS 파일: 1개
+    - pangyo/apps/web/src/ui/main.css
+  진입점 후보: 3개
+    - pangyo/apps/web/index.html
+    - pangyo/apps/web/src/main.ts
+    - pangyo/apps/web/src/ui/app.ts
+  Layout/Header/Sidebar 이름의 파일: 0개
+  레이아웃/메뉴 코드 흔적: 3개
+    - pangyo/apps/web/e2e/help.spec.ts
+    - pangyo/apps/web/index.html
+    - pangyo/apps/web/src/ui/main.css
+  CSS 변수 정의: 7개
+    예: --font, --hairline, --ink, --muted, --panel, --paper, --unit
+  DOM 직접 조작 코드: 5개
+    - pangyo/apps/web/src/account/device-panel.ts
+    - pangyo/apps/web/src/account/panel.ts
+    - pangyo/apps/web/src/ui/app.ts
+    - pangyo/apps/web/src/ui/name-dialog.ts
+    - pangyo/apps/web/src/ui/sync-view.ts

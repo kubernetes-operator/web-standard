@@ -1,0 +1,10 @@
+﻿Repository,Frontend,Backend,Styling,Build,File Types,Manifest Count
+bali,React,"FastAPI, Python",미탐지,미탐지,"CSS, HTML, JSX",2
+canggu,React,"FastAPI, Python",미탐지,"TypeScript, typescript, vite","CSS, HTML, TSX",4
+gimpo,Vue,fastify,미탐지,"TypeScript, typescript, vite","CSS, HTML, Vue SFC",5
+pangyo,미탐지,Rust,미탐지,"TypeScript, typescript, vite","CSS, HTML",9
+samsung,미탐지,"FastAPI, Python",미탐지,미탐지,미탐지,1
+seongnam,미탐지,"FastAPI, Python",미탐지,미탐지,"CSS, HTML",1
+seoul,미탐지,"FastAPI, Python",미탐지,미탐지,"CSS, HTML",1
+tashkent,미탐지,미탐지,미탐지,미탐지,미탐지,0
+tashkent/3d-model-factory,미탐지,"FastAPI, Python",미탐지,미탐지,"CSS, HTML",2

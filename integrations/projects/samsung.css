@@ -1,0 +1,23 @@
+:root.ws-project-samsung {
+  --bg: var(--ws-bg);
+  --fg: var(--ws-text);
+  --muted: var(--ws-muted);
+  --border: var(--ws-border);
+  --card-bg: var(--ws-panel);
+  --critical: var(--ws-danger);
+  --warning: var(--ws-warning);
+  --ok: var(--ws-success);
+  --info: var(--ws-accent);
+  --primary: var(--ws-accent);
+  --primary-fg: var(--ws-on-accent);
+}
+/* SVG와 상태 배지의 의미별 색상, 흐름 애니메이션은 유지한다. */
+.ws-project-samsung .seg.active, .ws-project-samsung .refresh-now:hover, .ws-project-samsung .btn { color: var(--ws-on-accent); }
+.ws-project-samsung .form-msg.ok { color: var(--ws-success); }
+.ws-project-samsung main { overflow-x: auto; }
+.ws-project-samsung .help { border-radius: var(--ws-radius-lg); }
+
+.ws-project-samsung body { font-size: var(--ws-text-md); }
+.ws-project-samsung :is(button, select, input:not([type="checkbox"]):not([type="radio"]), textarea) { font-family: var(--ws-font); }
+.ws-project-samsung :is(button, select, input:not([type="checkbox"]):not([type="radio"]), textarea) { border-radius: var(--ws-radius); }
+.ws-project-samsung input:not([type="checkbox"]):not([type="radio"]), .ws-project-samsung textarea { background-color: var(--ws-bg); color: var(--ws-text); border-color: var(--ws-border); }

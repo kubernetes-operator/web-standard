@@ -1,0 +1,26 @@
+﻿Repository,Manifest Path,Filename
+bali,bali/demo-app/api/requirements.txt,requirements.txt
+bali,bali/demo-app/web/package.json,package.json
+canggu,canggu/agent/pyproject.toml,pyproject.toml
+canggu,canggu/hub/pyproject.toml,pyproject.toml
+canggu,canggu/web/package.json,package.json
+canggu,canggu/web/tsconfig.json,tsconfig.json
+gimpo,gimpo/backend/package.json,package.json
+gimpo,gimpo/backend/tsconfig.json,tsconfig.json
+gimpo,gimpo/frontend/package.json,package.json
+gimpo,gimpo/frontend/tsconfig.json,tsconfig.json
+gimpo,gimpo/package.json,package.json
+pangyo,pangyo/Cargo.toml,Cargo.toml
+pangyo,pangyo/apps/bsd/Cargo.toml,Cargo.toml
+pangyo,pangyo/apps/native/package.json,package.json
+pangyo,pangyo/apps/native/src-tauri/Cargo.toml,Cargo.toml
+pangyo,pangyo/apps/web/package.json,package.json
+pangyo,pangyo/apps/web/tsconfig.json,tsconfig.json
+pangyo,pangyo/crates/core/Cargo.toml,Cargo.toml
+pangyo,pangyo/crates/server/Cargo.toml,Cargo.toml
+pangyo,pangyo/package.json,package.json
+samsung,samsung/operator/requirements.txt,requirements.txt
+seongnam,seongnam/requirements.txt,requirements.txt
+seoul,seoul/apps/k8s-cluster-monitor/backend/requirements.txt,requirements.txt
+tashkent/3d-model-factory,tashkent/3d-model-factory/docker/blender-worker/requirements.txt,requirements.txt
+tashkent/3d-model-factory,tashkent/3d-model-factory/portal/app/requirements.txt,requirements.txt
