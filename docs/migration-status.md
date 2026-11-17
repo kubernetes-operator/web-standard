@@ -14,4 +14,4 @@
 | tashkent | 공통 base template CSS link + viewport | 폼 action/name·제품·프리셋·생성 작업 |
 
 정보 구조와 일부 기존 치수·상태 SVG는 각 앱이 관리한다. 모든 화면을 같은 레이아웃으로 강제 교체하지 않았다.
-검증된 범위와 미검증 범위는 validation.md를 확인한다. 운영 배포와 실기기 검증은 포함하지 않는다.
+검증된 범위와 미검증 범위는 validation.md를 확인한다. 후속 사용자 승인에 따른 운영 배포는 deployment.md에 기록했다. 실기기 검증은 포함하지 않는다.

@@ -60,3 +60,17 @@
 추가 문서: `/ai/pangyo/docs/CHANGELOG.md`.
 기존 사용자 파일 `/ai/samsung/.claude/ralph-loop.local.md`는 수정하지 않았다.
 원래 `/ai/web-*.csv/txt`는 보존했고 조사본을 `docs/research/`에 복사했다.
+
+## 후속 운영 배포
+
+웹 이미지 참조만 변경한 배포 파일:
+
+- `/ai/bali/demo-app/k8s/web/deployment.yaml`
+- `/ai/canggu/deploy/k8s/kustomization.yaml`
+- `/ai/gimpo/deploy/deployment.yaml`
+- `/ai/samsung/operator/deploy/k8s/20-dashboard.yaml`
+- `/ai/seongnam/deploy/overlays/prod/kustomization.yaml`
+- `/ai/seoul/apps/k8s-cluster-monitor/deploy/k8s/08-deployment.yaml`
+- `/ai/tashkent/3d-model-factory/portal/k8s/portal.yaml`
+
+공통 배포 도구와 실제 결과는 `scripts/release-web.py`, `scripts/deploy-web.py`, `docs/deployment.md`, `docs/production-release.json`에 기록했다.

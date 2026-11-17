@@ -1,0 +1,132 @@
+{
+  "checkedAt": "2026-11-17T07:38:48.311032+00:00",
+  "webStandardVersion": "0.2.0",
+  "deployments": [
+    {
+      "name": "bali",
+      "status": "ready",
+      "image": "registry.local.cloud:5000/demo-app-web:4dbc4ddfa084",
+      "replicas": 1,
+      "url": "https://test2.studiobasa.com/demo-app/"
+    },
+    {
+      "name": "canggu",
+      "status": "ready",
+      "image": "registry.local.cloud:5000/canggu/hub:293ff9c2f081",
+      "replicas": 1,
+      "url": "https://test2.studiobasa.com/operating/"
+    },
+    {
+      "name": "gimpo",
+      "status": "ready",
+      "image": "registry.local.cloud:5000/gimpo:293ff9c2f081",
+      "replicas": 1,
+      "url": "https://test2.studiobasa.com/velero/"
+    },
+    {
+      "name": "pangyo",
+      "status": "ready",
+      "image": "registry.local.cloud:5000/memonest-api:293ff9c2f081",
+      "replicas": 1,
+      "url": "https://note.studiobasa.com/"
+    },
+    {
+      "name": "samsung",
+      "status": "ready",
+      "image": "registry.local.cloud:5000/traffic-policy-dashboard:293ff9c2f081",
+      "replicas": 1,
+      "url": "https://test2.studiobasa.com/traffic-dashboard/"
+    },
+    {
+      "name": "seongnam",
+      "status": "ready",
+      "image": "registry.local.cloud:5000/os-monitor/dashboard:293ff9c2f081",
+      "replicas": 2,
+      "url": "https://test2.studiobasa.com/osmonitoring/"
+    },
+    {
+      "name": "seoul",
+      "status": "ready",
+      "image": "registry.local.cloud:5000/k8s-cluster-monitor:293ff9c2f081",
+      "replicas": 1,
+      "url": "https://test2.studiobasa.com/k8stest/"
+    },
+    {
+      "name": "tashkent",
+      "status": "ready",
+      "image": "registry.local.cloud:5000/model-factory/model-portal:293ff9c2f081",
+      "replicas": 1,
+      "url": "http://192.168.77.101:30083/"
+    }
+  ],
+  "productionScreenChecks": 16,
+  "nonWebImagesPreserved": 5,
+  "argocdApplications": "5 Synced/Healthy",
+  "helmRelease": "memonest-api revision 25",
+  "rollbackBaseline": [
+    {
+      "name": "bali",
+      "namespace": "demo-app",
+      "deployment": "web",
+      "container": "web",
+      "base": "registry.local.cloud:5000/demo-app-web@sha256:805c812bb19800c4c18939806e15b8b15a4a0fefde9f9e421b890f1fdd6deebe",
+      "oldImage": "registry.local.cloud:5000/demo-app-web:202606150004"
+    },
+    {
+      "name": "canggu",
+      "namespace": "canggu-system",
+      "deployment": "canggu-hub",
+      "container": "hub",
+      "base": "registry.local.cloud:5000/canggu/hub@sha256:0bb7321d723cdfea9a4a2a2675d7cdb249f5105dc641b8b2848c71e49eca9b43",
+      "oldImage": "registry.local.cloud:5000/canggu/hub:0.1.31"
+    },
+    {
+      "name": "gimpo",
+      "namespace": "velero",
+      "deployment": "gimpo-velero-dashboard",
+      "container": "dashboard",
+      "base": "registry.local.cloud:5000/gimpo@sha256:cbbefee1fdc5e26f652443e4fe1161e016332b641605c71e87f81e5feb08344d",
+      "oldImage": "registry.local.cloud:5000/gimpo:0.3.1"
+    },
+    {
+      "name": "pangyo",
+      "namespace": "memonest",
+      "deployment": "memonest-api",
+      "container": "api",
+      "base": "ghcr.io/kubernetes-operator/pangyo/memonest-api@sha256:d286898ddf2f5865eb33ac144c80689b9dc7ecb39f0ee608d8cc38b1b4bf8bc2",
+      "oldImage": "ghcr.io/kubernetes-operator/pangyo/memonest-api:sha-6f5bb69"
+    },
+    {
+      "name": "samsung",
+      "namespace": "traffic-policy-dashboard",
+      "deployment": "traffic-policy-dashboard",
+      "container": "dashboard",
+      "base": "registry.local.cloud:5000/traffic-policy-dashboard@sha256:af0aca80d9361667aeaf22bca2a2e7aa27dc6afb87b7fec41803e629eda223e2",
+      "oldImage": "registry.local.cloud:5000/traffic-policy-dashboard:v0.1.8"
+    },
+    {
+      "name": "seongnam",
+      "namespace": "os-monitor",
+      "deployment": "os-monitor-dashboard",
+      "container": "dashboard",
+      "base": "registry.local.cloud:5000/os-monitor/dashboard@sha256:fba143d933515d2044883683bd1f6026cab4ae7326af6b16e585e94e1a8a9e79",
+      "oldImage": "registry.local.cloud:5000/os-monitor/dashboard:68b6672"
+    },
+    {
+      "name": "seoul",
+      "namespace": "k8s-cluster-monitor",
+      "deployment": "k8s-cluster-monitor",
+      "container": "k8s-cluster-monitor",
+      "base": "registry.local.cloud:5000/k8s-cluster-monitor@sha256:95108b7d8f4670a6ca9a56705a9164c25c17c9757d957c7e015a7427b653aa8b",
+      "oldImage": "registry.local.cloud:5000/k8s-cluster-monitor:v0.3.5"
+    },
+    {
+      "name": "tashkent",
+      "namespace": "model-factory",
+      "deployment": "model-portal",
+      "container": "model-portal",
+      "base": "registry.local.cloud:5000/model-factory/model-portal@sha256:2a55b107207084b67e80df71a705925eb2d6497c69c9c083f52dc373a64f3efe",
+      "oldImage": "registry.local.cloud:5000/model-factory/model-portal:latest"
+    }
+  ]
+}

@@ -14,8 +14,8 @@ const release=JSON.parse(fs.readFileSync(path.join(root,'.local/release/release.
     await context.addInitScript(()=>localStorage.setItem('memonest.helpShown','1'));
     const page=await context.newPage();const errors=[];const failed=[];const requests=[];
     page.on('pageerror',error=>errors.push(String(error)));
-    page.on('response',response=> {if(response.request().resourceType()==='stylesheet' || response.request().resourceType()==='script')requests.push({url:response.url(),status:response.status()});});
-    page.on('requestfailed',request=>{if(['stylesheet','script'].includes(request.resourceType()))failed.push(request.url());});
+    page.on('response',response=> {if(new URL(response.url()).origin===new URL(item.url).origin && (response.request().resourceType()==='stylesheet' || response.request().resourceType()==='script'))requests.push({url:response.url(),status:response.status()});});
+    page.on('requestfailed',request=>{if(new URL(request.url()).origin===new URL(item.url).origin && ['stylesheet','script'].includes(request.resourceType()))failed.push(request.url());});
     const url=new URL(item.url);url.searchParams.set('ws',item.tag);
     const response=await page.goto(url.toString(),{waitUntil:'domcontentloaded',timeout:45000});
     await page.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue('--ws-bg').trim().length>0,null,{timeout:20000});

@@ -20,4 +20,6 @@ npm run preview         # http://127.0.0.1:8099/examples/catalog.html
 
 추가 npm 패키지 없이 빌드·범위 검사가 가능하다. 브라우저 검사는 Playwright가 있는 환경에서 `PLAYWRIGHT_MODULE=/path/to/playwright node tests/browser.cjs`로 실행한다.
 
-배포·커밋·API·인증·저장 로직을 변경하지 않는다. 자세한 범위는 `docs/integration-guide.md`, 실제 검증은 `docs/validation.md`를 확인한다.
+API·인증·저장 로직은 유지한다. 초기 구현 후 사용자 승인에 따라 8개 운영 웹 서비스에 배포했다. 실제 접속 주소와 배포·롤백 기록은 `docs/deployment.md`, 소스 검증은 `docs/validation.md`를 확인한다.
+
+배포 도구 `scripts/release-web.py`, `scripts/deploy-web.py`는 승인된 운영 릴리스 전용이며 기본 빌드·검사에서 실행되지 않는다. 운영 이미지 snapshot(.local/release/baseline.json)이 필요하고, prepare/build/push/deploy를 각각 명시해야 한다.
