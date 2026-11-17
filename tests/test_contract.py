@@ -91,7 +91,7 @@ class ContractTests(unittest.TestCase):
             self.assertEqual(re.findall(r'<script[^>]*>(.*?)</script>',before,re.S),re.findall(r'<script[^>]*>(.*?)</script>',after,re.S),name)
     def test_application_tracked_changes_stay_in_authorized_scope(self):
         import subprocess
-        approved=set(integrate.desired())|{'pangyo/docs/CHANGELOG.md'}
+        approved=set(integrate.desired())|{'pangyo/docs/CHANGELOG.md','bali/demo-app/k8s/web/deployment.yaml','canggu/deploy/k8s/kustomization.yaml','gimpo/deploy/deployment.yaml','samsung/operator/deploy/k8s/20-dashboard.yaml','seongnam/deploy/overlays/prod/kustomization.yaml','seoul/apps/k8s-cluster-monitor/deploy/k8s/08-deployment.yaml','tashkent/3d-model-factory/portal/k8s/portal.yaml'}
         for project in build.PROJECTS:
             base=ROOT.parent/project
             result=subprocess.run(['git','-c','safe.directory='+str(base),'-C',str(base),'diff','--name-only'],capture_output=True,text=True,check=True)

@@ -56,8 +56,9 @@ def prepare():
                 new_css='main.ws020-'+hashlib.sha256(text.encode()).hexdigest()[:12]+'.css'
                 dest=payload/'static/css'/new_css;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(text)
                 html=html.replace(old_css.name,new_css)
-            (payload/'web-standard.css').write_text(css)
-            html=html.replace('</head>','<link rel="stylesheet" href="./web-standard.css?v=0.2.0" data-web-standard="0.2.0"></head>')
+            css_file='web-standard-'+hashlib.sha256(css.encode()).hexdigest()[:12]+'.css'
+            (payload/'static/css'/css_file).write_text(css)
+            html=html.replace('</head>','<link rel="stylesheet" href="./static/css/'+css_file+'" data-web-standard="0.2.0"></head>')
             (payload/'index.html').write_text(html)
             # 이미지의 실행 번들에서는 UI 문자열만 달라야 한다.
             (folder/'bali-replacements.json').write_text(json.dumps(replacements,indent=2)+'\n')
