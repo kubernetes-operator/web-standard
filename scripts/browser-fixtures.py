@@ -13,7 +13,15 @@ for node in ast.parse(source.read_text()).body:
         exec(compile(ast.Module(body=[node],type_ignores=[]),str(source),'exec'),ns)
     elif isinstance(node,ast.AugAssign) and isinstance(node.target,ast.Name) and node.target.id=='_STYLE':
         exec(compile(ast.Module(body=[node],type_ignores=[]),str(source),'exec'),ns)
-(OUT/'samsung.html').write_text(ns['_AUTH_PAGE_TEMPLATE'].format(title='TrafficPolicy',style=ns['_STYLE'],prefix='/samsung',nav='',userbox='',body='<section class="auth-card"><h2>로그인</h2><form><div class="field"><label for="user">사용자명</label><input id="user"></div><button class="btn" type="button">로그인</button></form></section>'))
+import html
+from types import SimpleNamespace
+ns.update({'html':html, 'auth':SimpleNamespace(MIN_PASSWORD_LEN=8,get_store=lambda:SimpleNamespace(persistent=True)), '_url_prefix':lambda:'/samsung', '_userbox_html':lambda:''})
+for node in ast.parse(source.read_text()).body:
+    if isinstance(node,ast.FunctionDef) and node.name in ['_auth_shell','_form_msg','_login_page','_settings_page']:
+        exec(compile(ast.Module(body=[node],type_ignores=[]),str(source),'exec'),ns)
+(OUT/'samsung.html').write_text(ns['_login_page']())
+(OUT/'samsung-settings.html').write_text(ns['_settings_page'](username='ui-test'))
+
 base=ROOT.parent/'tashkent/3d-model-factory/portal/app/templates'
 paths=[ROOT/'.local/release/tashkent/payload/templates',ROOT/'.local/release/tashkent/original/templates'] if release else [base]
 env=jinja2.Environment(loader=jinja2.FileSystemLoader(paths),autoescape=True)

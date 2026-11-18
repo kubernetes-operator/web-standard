@@ -42,7 +42,7 @@ def prepare():
             for before,after in replacements.items():updated=updated.replace(json.dumps(before),json.dumps(after))
             updated=updated.replace('color:"#fff"','color:"var(--ws-on-accent)"')
             if updated==js:raise RuntimeError('Bali style literals not found')
-            new_name='main.ws020-'+hashlib.sha256(updated.encode()).hexdigest()[:12]+'.js'
+            new_name='main.ws030-'+hashlib.sha256(updated.encode()).hexdigest()[:12]+'.js'
             dest=payload/'static/js'/new_name;dest.parent.mkdir(parents=True);dest.write_text(updated)
             html=root_class((original/'index.html').read_text(),name).replace(old.name,new_name)
             # 기존 API 경로와 base는 반드시 그대로 유지한다.
@@ -53,12 +53,12 @@ def prepare():
             # 이전 Google Font import는 화면 기능과 무관한 외부 의존성이므로 제거한다.
             for old_css in (original/'static/css').glob('*.css'):
                 text=re.sub(r'@import\s+(?:url\([^)]*\)|["\'][^"\']*["\'])\s*;', '', old_css.read_text())
-                new_css='main.ws020-'+hashlib.sha256(text.encode()).hexdigest()[:12]+'.css'
+                new_css='main.ws030-'+hashlib.sha256(text.encode()).hexdigest()[:12]+'.css'
                 dest=payload/'static/css'/new_css;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(text)
                 html=html.replace(old_css.name,new_css)
             css_file='web-standard-'+hashlib.sha256(css.encode()).hexdigest()[:12]+'.css'
             (payload/'static/css'/css_file).write_text(css)
-            html=html.replace('</head>','<link rel="stylesheet" href="./static/css/'+css_file+'" data-web-standard="0.2.0"></head>')
+            html=html.replace('</head>','<link rel="stylesheet" href="./static/css/'+css_file+'" data-web-standard="0.3.0"></head>')
             (payload/'index.html').write_text(html)
             # 이미지의 실행 번들에서는 UI 문자열만 달라야 한다.
             (folder/'bali-replacements.json').write_text(json.dumps(replacements,indent=2)+'\n')
@@ -66,14 +66,14 @@ def prepare():
             html=root_class((original/'index.html').read_text(),name)
             file='web-standard.css' if name=='pangyo' else 'css/web-standard.css'
             dest=payload/file;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(css)
-            html=html.replace('</head>','<link rel="stylesheet" href="./'+file+'?v=0.2.0" data-web-standard="0.2.0">\n</head>')
+            html=html.replace('</head>','<link rel="stylesheet" href="./'+file+'?v=0.3.0" data-web-standard="0.3.0">\n</head>')
             if name=='seongnam':html=html.replace('<label class="muted">사용자명</label>','<label class="muted" for="login-username">사용자명</label>').replace('<label class="muted">비밀번호</label>','<label class="muted" for="login-password">비밀번호</label>')
             (payload/'index.html').write_text(html)
             if name=='pangyo':
                 sw=(original/'sw.js').read_text()
                 match=re.search(r'const ASSETS = (\[.*?\]);',sw)
-                assets=json.loads(match.group(1));assets.append('./web-standard.css?v=0.2.0')
-                cache='memonest-static-ws020-'+hashlib.sha256((html+css+json.dumps(sorted(set(assets)))).encode()).hexdigest()[:12]
+                assets=json.loads(match.group(1));assets.append('./web-standard.css?v=0.3.0')
+                cache='memonest-static-ws030-'+hashlib.sha256((html+css+json.dumps(sorted(set(assets)))).encode()).hexdigest()[:12]
                 sw=re.sub(r'const CACHE_NAME = [^;]+;', 'const CACHE_NAME = '+json.dumps(cache)+';',sw)
                 sw=sw[:sw.index('const ASSETS = ')]+re.sub(r'const ASSETS = \[.*?\];','const ASSETS = '+json.dumps(sorted(set(assets)))+';',sw[sw.index('const ASSETS = '):],count=1)
                 # 서비스워커 알고리즘은 상수 외에 변경하지 않는다.
@@ -96,16 +96,27 @@ def prepare():
         elif name=='tashkent':
             html=root_class((original/'templates/base.html').read_text(),name)
             if 'name="viewport"' not in html:html=html.replace('<head>','<head>\n<meta name="viewport" content="width=device-width, initial-scale=1">')
-            html=html.replace('</head>','<link rel="stylesheet" href="/static/web-standard.css?v=0.2.0" data-web-standard="0.2.0">\n</head>')
+            html=html.replace('</head>','<link rel="stylesheet" href="/static/web-standard.css?v=0.3.0" data-web-standard="0.3.0">\n</head>')
             (payload/'templates').mkdir();(payload/'templates/base.html').write_text(html)
             (payload/'static').mkdir();(payload/'static/web-standard.css').write_text(css)
         else:raise RuntimeError(name)
+        # React bundle에 이미 포함된 canggu/gimpo 외에는 공통 표현 스크립트를 정적으로 연결한다.
+        if name in ['bali','pangyo','seongnam','seoul']:
+            auth=(ROOT/'dist/auth.js').read_text()
+            relative='static/js/web-standard-auth.js' if name=='bali' else 'js/web-standard-auth.js' if name=='seoul' else 'web-standard-auth.js'
+            target=payload/relative;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(auth)
+            f=payload/'index.html';text=f.read_text();text=re.sub(r'<script data-ws-auth[^>]*>.*?</script>\s*','',text,flags=re.S);text=text.replace('</body>','<script data-ws-auth src="./'+relative+'?v=0.3.0" defer></script>\n</body>');f.write_text(text)
+            if name=='pangyo':
+                f=payload/'sw.js';sw=f.read_text();match=re.search(r'const ASSETS = (\[.*?\]);',sw);assets=json.loads(match.group(1));assets.append('./web-standard-auth.js?v=0.3.0');sw=re.sub(r'const ASSETS = \[.*?\];','const ASSETS = '+json.dumps(sorted(set(assets)))+';',sw,count=1);sw=re.sub(r'const CACHE_NAME = [^;]+;','const CACHE_NAME = "memonest-static-ws030-'+hashlib.sha256((text+css+auth).encode()).hexdigest()[:12]+'";',sw);f.write_text(sw)
+        if name=='samsung':
+            # 템플릿과 정적 스타일만 변경된 로컬 파일; 라우트/인증 AST 불변은 계약 검사로 보장한다.
+            (payload/'app.py').write_text((ROOT.parent/'samsung/operator/k8s_traffic_operator/dashboard/app.py').read_text())
         # 웹 표시 버전은 백엔드 health 버전과 별도로 식별한다.
         if name in ['canggu','gimpo']:
-            f=payload/'index.html';text=f.read_text().replace('</head>','<meta name="web-standard-version" content="0.2.0">\n</head>');f.write_text(text)
+            f=payload/'index.html';text=f.read_text().replace('</head>','<meta name="web-standard-version" content="0.3.0">\n</head>');f.write_text(text)
         repository=item['oldImage'].rsplit(':',1)[0] if name!='pangyo' else registry+'/memonest-api'
         image=repository+':'+tag
-        dockerfile='FROM '+item['base']+'\nLABEL org.opencontainers.image.version="web-standard-0.2.0" org.opencontainers.image.revision="'+revision+'"\nCOPY payload/ '+item['webPath'].rstrip('/')+'/\n'
+        dockerfile='FROM '+item['base']+'\nLABEL org.opencontainers.image.version="web-standard-0.3.0" org.opencontainers.image.revision="'+revision+'"\nCOPY payload/ '+item['webPath'].rstrip('/')+'/\n'
         (folder/'Dockerfile').write_text(dockerfile)
         item.update({'newImage':image,'revision':revision,'tag':tag,'payloadSha256':{str(f.relative_to(payload)):hashlib.sha256(f.read_bytes()).hexdigest() for f in payload.rglob('*') if f.is_file()}})
         entries.append(item);print(name,'prepared',len(item['payloadSha256']),'web files')

@@ -79,6 +79,7 @@ class ContractTests(unittest.TestCase):
             if not original.exists(): continue
             current=(ROOT.parent/entry).read_text()
             line="import './ui/web-standard.css';\n" if project=='pangyo' else "import './web-standard.css';\n"
+            current=re.sub(r"^import './(?:ui/)?web-standard-auth.js';\n",'',current,flags=re.M)
             self.assertEqual(current.replace(line,''),original.read_text(),entry)
     def test_gimpo_script_logic_preserved(self):
         replacements={'#909399':'var(--ws-muted)', '#606266':'var(--ws-text)', '#c0c4cc':'var(--ws-muted)', '#f56c6c':'var(--ws-danger)', '#e6a23c':'var(--ws-warning)', '#67c23a':'var(--ws-success)'}
