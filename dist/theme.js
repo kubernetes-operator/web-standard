@@ -15,6 +15,7 @@
   var initial = 'system';
   try { initial = localStorage.getItem(key) || initial; } catch (_) {}
   apply(initial, false);
+  document.addEventListener('DOMContentLoaded', function () { apply(document.documentElement.getAttribute('data-ws-theme') || initial, false); }, { once: true });
   document.addEventListener('change', function (event) {
     if (event.target.matches('[data-ws-theme-select]')) apply(event.target.value, true);
   });

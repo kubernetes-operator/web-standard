@@ -1,16 +1,24 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "sha256": {
-    "dist/web-standard.css": "873d3124d0bf6a2ae104080d3b0738555d1b3a5386fcc7686b862055df8f099d",
-    "dist/theme.js": "8c1d8f7d1c342d2bcbcf1b17013ef807a63e370108c8ec17a0a48aab492753ae",
-    "dist/auth.js": "f7cce0f295050488dbd4539c8a536c4a571d74e17551132e0dc19fc381934f31",
-    "dist/projects/bali.css": "3d6ef76b76699bd61ba821eb263467a5d80d71b3ed7f359317295400db46ce50",
-    "dist/projects/canggu.css": "8516963302e96bc052f33c578007bace8409896948647531fb0b45c8454396fa",
-    "dist/projects/gimpo.css": "f6666fdd519fc7ccf42082c025feab93400f9b8e8b6ddc6514cbf9a9051c67fc",
-    "dist/projects/pangyo.css": "089dc3c512e0fc5ee49c6ebf33ef8090089858f81239f3be1ca7a055f760f51a",
-    "dist/projects/samsung.css": "f9b24d50ed54dd4ecf4bb841e70447341964e011474a21731d191ea33e6bc437",
-    "dist/projects/seongnam.css": "62dca9b68b06b36f50cd61f83054edc893f8e19210aae3c8c05a9983dfc7b13a",
-    "dist/projects/seoul.css": "b20b9ce5b9caf99760a9fabb9257667c8bd8617bbea3f98bac96e1aa366c5691",
-    "dist/projects/tashkent.css": "8bce31f9b11eb5222fe01a7eb41be47a8fb7e1467bb531e4ac008de26dfeca08"
+    "dist/web-standard.css": "8e5105cff167d0219a7ba0cd1364718e148bab8c7dda90508e57617154dc1823",
+    "dist/theme.js": "266a93c433631264a8805bf1426e341e162d4a8de9646ceae17206b10da08c0a",
+    "dist/auth.js": "d50ed75b385521f500f034afe1c3a13e4d095d6d363fd21a4a352f26b3b7b50a",
+    "dist/shell.js": "28dd95d954edcc879b6a9551048c64ffbfb1a5960064e04d81a1eff82ee3f50a",
+    "dist/settings.js": "0b18d5f1a7370e6710a5ccc693fd2c6391f1de22032be4581efdc1437e242177",
+    "dist/projects/bali.css": "e9dba0c95609bb9941f2b422096cefc6c3e1ea5e790a0e7264eebdec0f483242",
+    "dist/projects/canggu.css": "91a675c4fa20803d73f3deffc528dad1e21830e3f994298debd84b390f8ae4a4",
+    "dist/projects/gimpo.css": "f8256906330f9e5c67c07b588e96cebdeaf604ce88fb7e7a703c47e47d52d4d3",
+    "dist/projects/samsung.css": "0865cf640b11d9e2f7829eb2605fbfb776edf83ce1d6261d8cf129e0f6149c06",
+    "dist/projects/seongnam.css": "62edf7c7022363f2e6e0c6b70c704781925b9e83f0c8f2a012941880767c4f3e",
+    "dist/projects/seoul.css": "0726e86ee993e910602841b48d17f28fed4acc44051643376d05fa3b0ac4f923",
+    "dist/projects/tashkent.css": "df2ceadbda405e9118e501efabd81bd1b68418934a27ca8918040a9d19853576",
+    "dist/server/page-catalog.json": "4ed9d895de66feb51a61bee185f94227c199e600574c3926837b7d80489db076",
+    "dist/server/node_auth.ts": "1a2e903310760aab6c880604a3c98089b6dac02cd824edc9e0d4a69edeab7fb7",
+    "dist/server/gimpo-login.json": "b28f9e21704ed986525b6e4da799bd242bb7bd8d2278d2fd2be24dc36783e73f",
+    "dist/server/sql_auth.py": "d6b5013097f68f8fd8253b97454edcf427b3715cb8c4d5e40297638aa57a390c",
+    "dist/server/web_login.html": "9bf1cdea4f125954ea30510e819f4a31ad3a9181ae46123731d826b86ccb029f",
+    "dist/server/bootstrap.py": "aa424142f5fd2c6304e275d4aeb8b96d13ba09d1e9c59d12eb3481090a803f10",
+    "dist/server/page_policy.py": "0d65f24a8de858d8a6e32276a429c27349ce570d5c3b9ed83a6e3aa3e1e00c34"
   }
 }

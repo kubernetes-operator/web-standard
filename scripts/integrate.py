@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE = ROOT.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 from build import PROJECTS
+from scope import assert_projects
 CLIENTS = {
  'bali': ('bali/demo-app/web/src/web-standard.css', 'bali/demo-app/web/public/index.html', 'bali/demo-app/web/src/index.js'),
  'canggu': ('canggu/web/src/web-standard.css', 'canggu/web/index.html', 'canggu/web/src/main.tsx'),
  'gimpo': ('gimpo/frontend/src/web-standard.css', 'gimpo/frontend/index.html', 'gimpo/frontend/src/main.ts'),
- 'pangyo': ('pangyo/apps/web/src/ui/web-standard.css', 'pangyo/apps/web/index.html', 'pangyo/apps/web/src/main.ts'),
  'seoul': ('seoul/apps/k8s-cluster-monitor/frontend/static/css/web-standard.css', 'seoul/apps/k8s-cluster-monitor/frontend/static/index.html', None),
  'seongnam': ('seongnam/dashboard/css/web-standard.css', 'seongnam/dashboard/index.html', None),
  'tashkent': ('tashkent/3d-model-factory/portal/app/static/web-standard.css', 'tashkent/3d-model-factory/portal/app/templates/base.html', None),
@@ -42,8 +42,8 @@ def desired():
         edits[css] = (ROOT / ('dist/projects/' + name + '.css')).read_text()
         text = root_class((WORKSPACE / html).read_text(), name)
         if not entry:
-            url = '/static/web-standard.css?v=0.3.0' if name == 'tashkent' else 'css/web-standard.css?v=0.3.0'
-            tag = '<link rel="stylesheet" href="' + url + '" data-web-standard="0.3.0">'
+            url = '/static/web-standard.css?v=0.4.0' if name == 'tashkent' else 'css/web-standard.css?v=0.4.0'
+            tag = '<link rel="stylesheet" href="' + url + '" data-web-standard="0.4.0">'
             text = re.sub(r'\n?\s*<link[^>]*data-web-standard="[^"]*"[^>]*>', '', text)
             text = text.replace('</head>', '  ' + tag + '\n</head>')
             if name == 'tashkent' and 'name="viewport"' not in text:
@@ -108,8 +108,8 @@ def desired():
     text = text.replace('_PAGE_TEMPLATE =', block + '\n_PAGE_TEMPLATE =', 1)
     edits[SAMSUNG] = text
     # 인증 UI의 표현 동작만 추가한다. 각 앱의 기존 이벤트/API를 호출한다.
-    auth = (ROOT / 'dist/auth.js').read_text()
-    entries = {'bali': ('bali/demo-app/web/src/index.js', 'bali/demo-app/web/src/web-standard-auth.js', './web-standard-auth.js'), 'canggu': ('canggu/web/src/main.tsx', 'canggu/web/src/web-standard-auth.js', './web-standard-auth.js'), 'pangyo': ('pangyo/apps/web/src/main.ts', 'pangyo/apps/web/src/ui/web-standard-auth.js', './ui/web-standard-auth.js')}
+    auth = (ROOT / 'dist/theme.js').read_text() + '\n' + (ROOT / 'dist/auth.js').read_text() + '\n' + (ROOT / 'dist/shell.js').read_text() + '\n' + (ROOT / 'dist/settings.js').read_text()
+    entries = {'bali': ('bali/demo-app/web/src/index.js', 'bali/demo-app/web/src/web-standard-auth.js', './web-standard-auth.js'), 'canggu': ('canggu/web/src/main.tsx', 'canggu/web/src/web-standard-auth.js', './web-standard-auth.js'), 'gimpo': ('gimpo/frontend/src/main.ts', 'gimpo/frontend/src/web-standard-auth.js', './web-standard-auth.js')}
     for name,(entry,target,module) in entries.items():
         edits[target] = auth
         text = edits[entry]
@@ -119,10 +119,16 @@ def desired():
     for name,target,html,url in [('seoul','seoul/apps/k8s-cluster-monitor/frontend/static/js/web-standard-auth.js','seoul/apps/k8s-cluster-monitor/frontend/static/index.html','js/web-standard-auth.js'),('seongnam','seongnam/dashboard/web-standard-auth.js','seongnam/dashboard/index.html','web-standard-auth.js')]:
         edits[target]=auth
         text=re.sub(r'<script data-ws-auth[^>]*>.*?</script>\s*','',edits[html],flags=re.S)
-        edits[html]=text.replace('</body>','<script data-ws-auth src="'+url+'?v=0.3.0" defer></script>\n</body>')
+        edits[html]=text.replace('</body>','<script data-ws-auth src="'+url+'?v=0.4.0" defer></script>\n</body>')
     text=re.sub(r'<script data-ws-auth>.*?</script>\s*','',edits[SAMSUNG],flags=re.S)
     escaped=auth.replace(chr(92),chr(92)*2).replace('{','{{').replace('}','}}')
     edits[SAMSUNG]=text.replace('</body>','<script data-ws-auth>'+escaped+'</script>\n</body>')
+    target='tashkent/3d-model-factory/portal/app/static/web-standard-ui.js'
+    edits[target]=auth
+    html='tashkent/3d-model-factory/portal/app/templates/base.html'
+    text=re.sub(r'<script data-ws-auth[^>]*>.*?</script>\s*','',edits[html],flags=re.S)
+    edits[html]=text.replace('</body>','<script data-ws-auth src="/static/web-standard-ui.js?v=0.4.0" defer></script>\n</body>')
+    assert_projects({name.split('/',1)[0] for name in edits})
     return edits
 
 def run(apply=False):
@@ -138,9 +144,9 @@ def run(apply=False):
     if bad: raise SystemExit('NEEDS INTEGRATION:\n' + '\n'.join(bad))
     if apply:
         files = desired()
-        manifest = {'version':'0.3.0', 'scope':'web presentation only; no API/storage/auth/deployment changes', 'files':{name:hashlib.sha256(text.encode()).hexdigest() for name,text in files.items()}}
+        manifest = {'version':'0.4.0', 'scope':'web presentation only; no API/storage/auth/deployment changes', 'files':{name:hashlib.sha256(text.encode()).hexdigest() for name,text in files.items()}}
         (ROOT / 'docs/integration-manifest.json').write_text(json.dumps(manifest, indent=2)+'\n')
-    print('OK: '+str(len(changed))+' web files updated' if apply else 'OK: all 8 project integrations match')
+    print('OK: '+str(len(changed))+' web files updated' if apply else 'OK: all 7 project integrations match')
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(); group=parser.add_mutually_exclusive_group(); group.add_argument('--apply', action='store_true'); group.add_argument('--check', action='store_true'); args=parser.parse_args(); run(args.apply)
