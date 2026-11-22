@@ -18,16 +18,23 @@ def git(name,*args):
 def refresh(app):
     subprocess.run(['kubectl','annotate','application',app,'-n','argocd','argocd.argoproj.io/refresh=hard','--overwrite'],check=True,stdout=subprocess.DEVNULL)
 
+def rollout_state(item):
+    # Select status/image fields only; do not retrieve runtime environment values.
+    fields=['.spec.template.spec.containers[?(@.name=="'+item['container']+'")].image','.spec.replicas','.metadata.generation','.status.observedGeneration','.status.updatedReplicas','.status.readyReplicas','.status.replicas']
+    template='{"\\t"}'.join('{'+field+'}' for field in fields)
+    output=subprocess.check_output(['kubectl','get','deployment',item['deployment'],'-n',item['namespace'],'-o','jsonpath='+template],text=True)
+    values=output.split('\t')
+    return dict(zip(['image','replicas','generation','observed','updated','ready','total'],[values[0],*[int(value or 0) for value in values[1:]]]))
+
+def is_ready(item,state):
+    return state['image']==item['newImage'] and state['observed']>=state['generation'] and state['updated']==state['ready']==state['total']==state['replicas']
+
 def wait_ready(item,timeout=300):
     start=time.monotonic();last=None
     while time.monotonic()-start<timeout:
-        d=json.loads(subprocess.check_output(['kubectl','get','deployment',item['deployment'],'-n',item['namespace'],'-o','json']))
-        image=next(c['image'] for c in d['spec']['template']['spec']['containers'] if c['name']==item['container'])
-        status=d.get('status',{});replicas=d['spec'].get('replicas',1)
-        progress=(image,status.get('updatedReplicas',0),status.get('readyReplicas',0),status.get('replicas',0))
-        if progress!=last:print(item['name'],'rollout',progress,flush=True);last=progress
-        if image==item['newImage'] and status.get('observedGeneration',0)>=d['metadata']['generation'] and status.get('updatedReplicas',0)==replicas and status.get('readyReplicas',0)==replicas and status.get('replicas',0)==replicas:
-            print(item['name'],'READY',flush=True);return
+        state=rollout_state(item)
+        if state!=last:print(item['name'],'rollout',state,flush=True);last=state
+        if is_ready(item,state):print(item['name'],'READY',flush=True);return
         time.sleep(5)
     raise RuntimeError(item['name']+' rollout did not reach ready state within '+str(timeout)+'s')
 

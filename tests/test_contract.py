@@ -1,11 +1,13 @@
 """공통화가 업무 로직·숨김·편집기 기하를 바꾸지 않는지 검사한다."""
 import ast
 import importlib.util
+import json
 from pathlib import Path
 import re
 import sys
 import unittest
 ROOT = Path(__file__).resolve().parents[1]
+BASELINES = json.loads((ROOT/'tests/contract-baselines.json').read_text())
 sys.path.insert(0, str(ROOT / 'scripts'))
 import build
 import integrate
@@ -98,7 +100,7 @@ class ContractTests(unittest.TestCase):
             if original.exists():before=original.read_text()
             else:
                 import subprocess
-                before=subprocess.check_output(['git','-c','safe.directory='+str(ROOT.parent/'gimpo'),'-C',str(ROOT.parent/'gimpo'),'show','HEAD:'+name.removeprefix('gimpo/')],text=True)
+                before=subprocess.check_output(['git','-c','safe.directory='+str(ROOT.parent/'gimpo'),'-C',str(ROOT.parent/'gimpo'),'show',BASELINES['gimpo']+':'+name.removeprefix('gimpo/')],text=True)
             after=(ROOT.parent/name).read_text()
             for key,value in replacements.items(): before=before.replace(key,value)
             if name.endswith('/OverviewView.vue'):continue  # 전용 집계 계약은 실제 서버/브라우저로 검증한다.
@@ -106,7 +108,7 @@ class ContractTests(unittest.TestCase):
             self.assertEqual(re.findall(r'<script[^>]*>(.*?)</script>',before,re.S),re.findall(r'<script[^>]*>(.*?)</script>',after,re.S),name)
     def test_application_tracked_changes_stay_in_authorized_scope(self):
         import subprocess
-        approved=set(integrate.desired())|{'gimpo/.gitignore','gimpo/deploy/kustomization.yaml','gimpo/deploy/web-accounts.yaml','gimpo/backend/src/server.ts','gimpo/backend/src/routes/overview.ts','gimpo/backend/src/routes/health.ts','gimpo/frontend/src/views/OverviewView.vue','gimpo/frontend/src/views/BackupsView.vue','gimpo/frontend/src/views/RestoresView.vue','gimpo/frontend/src/views/SchedulesView.vue','gimpo/frontend/src/views/StorageView.vue','gimpo/frontend/src/views/HealthView.vue','gimpo/frontend/src/api/client.ts','gimpo/frontend/src/router.ts','gimpo/frontend/src/web-access.ts','gimpo/frontend/src/views/SettingsView.vue','gimpo/backend/src/access/web_access.ts','gimpo/backend/src/access/page-catalog.json','gimpo/backend/src/access/login-template.json','gimpo/frontend/public/ws-login.css','gimpo/frontend/public/ws-theme.js','samsung/operator/k8s_traffic_operator/dashboard/auth.py','samsung/operator/k8s_traffic_operator/dashboard/accounts.py','samsung/operator/k8s_traffic_operator/dashboard/page_policy.py','samsung/operator/tests/test_web_accounts.py','bali/demo-app/api/models/schemas.py','bali/demo-app/api/main.py','bali/demo-app/api/dependencies.py','bali/demo-app/api/routers/auth.py','bali/demo-app/api/core/web_access.py','bali/demo-app/api/core/page_policy.py','bali/demo-app/api/tests/test_page_access.py','bali/demo-app/api/tests/test_api.py','bali/demo-app/web/src/App.jsx','bali/demo-app/web/src/components/PlatformGate.jsx','tashkent/3d-model-factory/portal/app/main.py','tashkent/3d-model-factory/portal/app/templates/settings.html','tashkent/3d-model-factory/portal/app/web_access.py','tashkent/3d-model-factory/portal/app/page_policy.py','tashkent/3d-model-factory/portal/app/bootstrap.py','tashkent/3d-model-factory/portal/app/web_login.html','tashkent/3d-model-factory/portal/app/static/web-standard-theme.js','seongnam/src/api/access.py','seongnam/src/api/page_policy.py','seongnam/src/api/dependencies.py','seongnam/src/api/routers/auth.py','seongnam/dashboard/app.js','seongnam/tests/unit/test_page_access.py','seoul/apps/k8s-cluster-monitor/frontend/static/js/app.js','seoul/apps/k8s-cluster-monitor/backend/app/auth.py','seoul/apps/k8s-cluster-monitor/backend/app/page_policy.py','seoul/apps/k8s-cluster-monitor/backend/tests/test_page_access.py','seoul/apps/k8s-cluster-monitor/backend/app/models.py','seoul/apps/k8s-cluster-monitor/backend/app/api/routes_auth.py','seoul/apps/k8s-cluster-monitor/backend/app/api/routes_findings.py','seoul/apps/k8s-cluster-monitor/backend/app/api/routes_runs.py','canggu/hub/app/core/auth.py','canggu/hub/app/core/page_policy.py','canggu/hub/app/db/models.py','canggu/hub/app/db/crud.py','canggu/hub/app/api/auth.py','canggu/hub/app/api/live.py','canggu/hub/app/agentlink/manager.py','canggu/hub/tests/test_page_permissions.py','bali/demo-app/k8s/web/deployment.yaml','canggu/deploy/k8s/kustomization.yaml','gimpo/deploy/deployment.yaml','samsung/operator/deploy/k8s/20-dashboard.yaml','seongnam/deploy/overlays/prod/kustomization.yaml','seoul/apps/k8s-cluster-monitor/deploy/k8s/08-deployment.yaml','tashkent/3d-model-factory/portal/k8s/portal.yaml'}
+        approved=set(integrate.desired())|{'gimpo/.gitignore','gimpo/deploy/kustomization.yaml','gimpo/deploy/web-accounts.yaml','gimpo/backend/src/server.ts','gimpo/backend/src/routes/overview.ts','gimpo/backend/src/routes/health.ts','gimpo/frontend/src/views/OverviewView.vue','gimpo/frontend/src/views/BackupsView.vue','gimpo/frontend/src/views/RestoresView.vue','gimpo/frontend/src/views/SchedulesView.vue','gimpo/frontend/src/views/StorageView.vue','gimpo/frontend/src/views/HealthView.vue','gimpo/frontend/src/api/client.ts','gimpo/frontend/src/router.ts','gimpo/frontend/src/web-access.ts','gimpo/frontend/src/views/SettingsView.vue','gimpo/backend/src/access/web_access.ts','gimpo/backend/src/access/page-catalog.json','gimpo/backend/src/access/login-template.json','gimpo/frontend/public/ws-login.css','gimpo/frontend/public/ws-theme.js','samsung/operator/k8s_traffic_operator/dashboard/auth.py','samsung/operator/k8s_traffic_operator/dashboard/accounts.py','samsung/operator/k8s_traffic_operator/dashboard/page_policy.py','samsung/operator/tests/test_web_accounts.py','bali/demo-app/api/models/schemas.py','bali/demo-app/api/main.py','bali/demo-app/api/dependencies.py','bali/demo-app/api/routers/auth.py','bali/demo-app/api/core/web_access.py','bali/demo-app/api/core/page_policy.py','bali/demo-app/api/tests/test_page_access.py','bali/demo-app/api/tests/test_api.py','bali/demo-app/web/src/App.jsx','bali/demo-app/web/src/components/PlatformGate.jsx','tashkent/3d-model-factory/portal/app/main.py','tashkent/3d-model-factory/portal/app/templates/settings.html','tashkent/3d-model-factory/portal/app/web_access.py','tashkent/3d-model-factory/portal/app/page_policy.py','tashkent/3d-model-factory/portal/app/bootstrap.py','tashkent/3d-model-factory/portal/app/web_login.html','tashkent/3d-model-factory/portal/app/static/web-standard-theme.js','seongnam/src/api/access.py','seongnam/src/api/page_policy.py','seongnam/src/api/dependencies.py','seongnam/src/api/routers/auth.py','seongnam/dashboard/app.js','seongnam/tests/unit/test_page_access.py','seoul/apps/k8s-cluster-monitor/frontend/static/js/app.js','seoul/apps/k8s-cluster-monitor/backend/app/auth.py','seoul/apps/k8s-cluster-monitor/backend/app/page_policy.py','seoul/apps/k8s-cluster-monitor/backend/tests/test_page_access.py','seoul/apps/k8s-cluster-monitor/backend/app/models.py','seoul/apps/k8s-cluster-monitor/backend/app/api/routes_auth.py','seoul/apps/k8s-cluster-monitor/backend/app/api/routes_findings.py','seoul/apps/k8s-cluster-monitor/backend/app/api/routes_runs.py','canggu/hub/app/core/auth.py','canggu/hub/app/core/page_policy.py','canggu/hub/app/db/models.py','canggu/hub/app/db/crud.py','canggu/hub/app/api/auth.py','canggu/hub/app/api/live.py','canggu/hub/app/agentlink/manager.py','canggu/hub/tests/test_page_permissions.py','bali/demo-app/k8s/api/deployment.yaml','bali/demo-app/k8s/web/deployment.yaml','canggu/deploy/k8s/kustomization.yaml','gimpo/deploy/deployment.yaml','samsung/operator/deploy/k8s/20-dashboard.yaml','seongnam/deploy/overlays/prod/kustomization.yaml','seoul/apps/k8s-cluster-monitor/deploy/k8s/08-deployment.yaml','tashkent/3d-model-factory/portal/k8s/portal.yaml'}
         for project in build.PROJECTS:
             base=ROOT.parent/project
             result=subprocess.run(['git','-c','safe.directory='+str(base),'-C',str(base),'diff','--name-only'],capture_output=True,text=True,check=True)
@@ -131,7 +133,7 @@ class TashkentNativeContractTests(unittest.TestCase):
         import subprocess
         base=ROOT.parent/'tashkent'
         name='3d-model-factory/portal/app/main.py'
-        original=subprocess.check_output(['git','-c','safe.directory='+str(base),'-C',str(base),'show','HEAD:'+name],text=True)
+        original=subprocess.check_output(['git','-c','safe.directory='+str(base),'-C',str(base),'show',BASELINES['tashkent']+':'+name],text=True)
         # 기존 진단 출력에서 DB 연결 문자열을 노출하지 않는 표현 변경만 허용한다.
         original=original.replace('f"DATABASE_URL={DATABASE_URL}",','"DATABASE_URL=[configured]",')
         before={n.name:ast.dump(n,include_attributes=False) for n in ast.parse(original).body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef))}
@@ -152,6 +154,9 @@ class NativeSyntaxTests(unittest.TestCase):
             base=ROOT.parent/project
             result=subprocess.run(['git','-c','safe.directory='+str(base),'-C',str(base),'diff','--name-only'],capture_output=True,text=True,check=True)
             names.update(project+'/'+name for name in result.stdout.splitlines() if name.endswith('.py'))
+        server_sources=runpy.run_path(str(ROOT/'scripts/release-web.py'))['SERVER']
+        for source,_,files in server_sources.values():
+            names.update(source+'/'+file for file in files if file.endswith('.py'))
         # 새 서버 어댑터도 추적 상태와 무관하게 검사한다.
         names.update(['bali/demo-app/api/core/web_access.py','seongnam/src/api/access.py','samsung/operator/k8s_traffic_operator/dashboard/accounts.py'])
         for name in sorted(names):

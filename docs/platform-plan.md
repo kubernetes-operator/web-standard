@@ -76,3 +76,8 @@
 - 서버 12개 통과, 실제 Vue/API 브라우저 회귀 통과, Node22 기준 이미지에서 실제 API/계정/비밀번호/세션 분리 검증 통과. 공통 검사 30개와 28개 화면 조합도 재검증 통과했다.
 - 배포 직전 실제 운영에서 Canggu 0.1.33와 Seoul 0.4.1의 별도 기능 추가를 확인했다. 예전 baseline으로 되돌리지 않고 현재 운영 digest를 동적으로 확인한 뒤 승인된 파일만 덧씌운다. Bali API 및 Seongnam API도 별도 이미지로 포함하며 collector/agent는 제외한다.
 - 최초 로컬 이미지 컨텍스트는 .local/platform-release-initial-baseline에 보존한다. 최신 운영 기준 준비물은 .local/platform-release에 보관한다. 아직 운영 배포 전이다. 실제 계정 생성은 사용자가 최초 등록 화면에서 수행하며 에이전트는 운영 비밀번호를 읽거나 계정을 만들지 않는다.
+
+
+## 2026-11-22 운영 배포 완료
+
+7개 서비스와 추가 API 2개의 배포·Ready 확인을 마쳤다. GitOps 5개 Synced/Healthy, 운영 로그인/테마/모바일 14화면, 계정 API 익명 거부와 최초 관리자 검증 서버 연결을 확인했다. 상세 변경 파일·소스 커밋·검증 한계는 [platform-release.md](platform-release.md)에 기록했다. Pangyo 제외 및 기존 보류 변경 보존 검사를 통과했다.
