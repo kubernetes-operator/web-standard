@@ -1,0 +1,313 @@
+[
+  {
+    "name": "bali",
+    "namespace": "demo-app",
+    "deployment": "web",
+    "container": "web",
+    "oldImage": "registry.local.cloud:5000/demo-app-web:202611170001",
+    "base": "registry.local.cloud:5000/demo-app-web@sha256:ec6dcbed03042772d385081029ca03362096097cbde452465f1173a7cf98489a",
+    "webPath": "/usr/share/nginx/html",
+    "url": "https://test2.studiobasa.com/demo-app/",
+    "replicas": 1,
+    "strategy": {
+      "rollingUpdate": {
+        "maxSurge": "25%",
+        "maxUnavailable": "25%"
+      },
+      "type": "RollingUpdate"
+    },
+    "project": "bali",
+    "newImage": "registry.local.cloud:5000/demo-app-web:7371e8243124",
+    "revision": "7371e8243124eeb48a9f56d963db77757ce1353c",
+    "payloadSha256": {
+      "usr/share/nginx/html/asset-manifest.json": "8aa0a04669c5d5593f598e4283e9d75399ae7a7a75c8b1253fafdf79971499ab",
+      "usr/share/nginx/html/index.html": "1dc697cf68a2c10e8b9d51d85ea90e51e7e991d735646d9a4b5dfee7f84e4ec8",
+      "usr/share/nginx/html/static/css/main.2484ae6b.css": "a7e100dfca3d55542512a26802bbc3862da6b55b03a2bbb923c78031490df6b0",
+      "usr/share/nginx/html/static/js/main.dd141b2c.js": "ce9512398f86fffee3b38ae1dcca1ea24daf76e1c1a737e4e5dff9a4e271b9bf",
+      "usr/share/nginx/html/static/js/main.dd141b2c.js.LICENSE.txt": "bc83aaff43d3ef9301331bbfeaacc4d2d8549dfc9029f786bd6abdd32363b020"
+    },
+    "payloadDigest": "3de0e1b833f296b6d12c781b8a60afe01716ff3a1774504fb102a0b5b1d6703b"
+  },
+  {
+    "name": "canggu",
+    "namespace": "canggu-system",
+    "deployment": "canggu-hub",
+    "container": "hub",
+    "oldImage": "registry.local.cloud:5000/canggu/hub:0.1.33",
+    "base": "registry.local.cloud:5000/canggu/hub@sha256:8f25b712da9d4f34bcab0c94414121c73d2de133691c0360913c5f76000daa77",
+    "webPath": "/app/web_dist",
+    "url": "https://test2.studiobasa.com/operating/",
+    "replicas": 1,
+    "strategy": {
+      "type": "Recreate"
+    },
+    "project": "canggu",
+    "newImage": "registry.local.cloud:5000/canggu/hub:7371e8243124",
+    "revision": "7371e8243124eeb48a9f56d963db77757ce1353c",
+    "payloadSha256": {
+      "app/app/agentlink/manager.py": "d2b39c857c719042c1f93400110a56a02d4bb676989f25f216c92d713a35f2ea",
+      "app/app/api/auth.py": "77ea46eafe1b3b0371e87aa2a81c097ca2f52bd87a8583615996cef0916774c8",
+      "app/app/api/live.py": "9519d19821dc8b0f19f8a1fb923e3334327139839474d7b6523efb767d038df5",
+      "app/app/core/auth.py": "c3e53733bdc7630f86350e5006f5853e198dc7e71ac2d8c21e6b370092dc6d90",
+      "app/app/core/page_policy.py": "0d65f24a8de858d8a6e32276a429c27349ce570d5c3b9ed83a6e3aa3e1e00c34",
+      "app/app/db/crud.py": "c87264e206dce668a409bcd029d6cba510f417ad067cedea664c7ee952b1238a",
+      "app/app/db/models.py": "803e548b215551a3d75a241170a819898fd16d014fa710516dae030380bd75a1",
+      "app/web_dist/assets/index-BpWJuETv.js": "10f63802517a11a8cdccdc6bcdafd6b0cb6ca99621978a0b56cf3c345bee7a2f",
+      "app/web_dist/assets/index-r9Mjjvwr.css": "7b1fa11b15601c82b24a55e8db5fd47632bbb7a8a66cbb2047cb37fd39543158",
+      "app/web_dist/index.html": "bbab6d57acb7114338135f441a91c8ce486e7ace58a016b8caa4109e82379f18"
+    },
+    "payloadDigest": "297fb82620a8b29f1669720fab782cd31c9c0ba9d1645dccfe3a74496ea2a57b"
+  },
+  {
+    "name": "gimpo",
+    "namespace": "velero",
+    "deployment": "gimpo-velero-dashboard",
+    "container": "dashboard",
+    "oldImage": "registry.local.cloud:5000/gimpo:293ff9c2f081",
+    "base": "registry.local.cloud:5000/gimpo@sha256:8d56dccc1926fc1e665d19c5b8531f38fed0d5d36488f32b5146197310b5f800",
+    "webPath": "/app/public",
+    "url": "https://test2.studiobasa.com/velero/",
+    "replicas": 1,
+    "strategy": {
+      "rollingUpdate": {
+        "maxSurge": "25%",
+        "maxUnavailable": "25%"
+      },
+      "type": "RollingUpdate"
+    },
+    "project": "gimpo",
+    "newImage": "registry.local.cloud:5000/gimpo:7371e8243124",
+    "revision": "7371e8243124eeb48a9f56d963db77757ce1353c",
+    "payloadSha256": {
+      "app/backend/dist/access/login-template.json": "b28f9e21704ed986525b6e4da799bd242bb7bd8d2278d2fd2be24dc36783e73f",
+      "app/backend/dist/access/page-catalog.json": "75a31faede891085d855be8571d331443ace004baaf061a0974ed00ff4e91554",
+      "app/backend/dist/access/web_access.js": "64fbcc8ac4b2cd1aa2d9249470d6f7453edd756bd196caa0debc195c40949caf",
+      "app/backend/dist/cleanup/maintenanceJobs.js": "4fb43cf5c1ba7505f065a3789623157627b9f0d7cd0590e895be5cb6b639de0f",
+      "app/backend/dist/config.js": "b8c7668f8e2881b714ce5a16c9ed7f46c343e1bd5010818392a38c93a24ae295",
+      "app/backend/dist/health/checks.js": "545b9d14daa71cf9fa995013e3c97f14b4de6eb16567b44dfe86c1be2aec723c",
+      "app/backend/dist/k8s/client.js": "7552e1c28250f43e293733b3454a72ae3ac4ce24e1259d9da82b08bde1c78367",
+      "app/backend/dist/k8s/download.js": "dba4bf8c75371c0152913c1237582612747a56873d4674393ff8a635edc194d0",
+      "app/backend/dist/k8s/velero.js": "c631af937c5da0822d06db8c7c96aeef91cf90cee20ef14e4bd9efa6c65129e9",
+      "app/backend/dist/restoretest/runner.js": "1e4487ed59975a3cb71d425ccd22d857fbae68fd26cc9b0a63de5d7b8cc005e7",
+      "app/backend/dist/restoretest/scheduler.js": "f3a930c262894779b16fa275662c29e2f3720f3832e6314ae4c4f78daa006ff4",
+      "app/backend/dist/restoretest/store.js": "b362d5b4cd808af88b487d5a174f89708fcc17a0fb1aed5bd9f590904bcdc2fe",
+      "app/backend/dist/routes/backups.js": "7c5e240fbe7f1b2c57cfc6b00007b4fc6c878130141237543d4f558f8a69a9f0",
+      "app/backend/dist/routes/cluster.js": "6ed23687a5f4fb801a325c076dcd926a7f4e7a3793f53684df5f4436dd8e9b1f",
+      "app/backend/dist/routes/health.js": "e30ca8f5813eca12ddddf2ebbe22eecae27ecd9a9db38ba58fbb07d9c498801a",
+      "app/backend/dist/routes/locations.js": "2f98c2ecc4755568c13d0daa5a2d830869a3c199d34b74e885ca890d38440007",
+      "app/backend/dist/routes/overview.js": "45674850a39b0cf90b4dfd827b505e46ed856f4d7b7b4536c5d5b95113c7cc5f",
+      "app/backend/dist/routes/repos.js": "61fc1c03d0012a5a74db96c8edba4166f9667d9becbeef3ffaf210911f08b6b9",
+      "app/backend/dist/routes/restores.js": "bf995455f829ef4f583493c96eb85ae08a597768f1722c4517f5d9faa92b0471",
+      "app/backend/dist/routes/restoretest.js": "dca1d4bbd212738eb2b999ab53e11e709cc2b76dd13b954f2f6e1c57832f1866",
+      "app/backend/dist/routes/schedules.js": "2964ed6ac8f6b1f7628fd674a43a11881307a0648f20f1d34ab1c15539372783",
+      "app/backend/dist/server.js": "af248943f298664004988795b70aa11d4998605fe7306ebd4cdcd5bd0b636445",
+      "app/backend/dist/types/velero.js": "210a9af4505306255b3d66bba3dc662b39d0823092e15f2095ad6298b3634db4",
+      "app/backend/dist/util/clean.js": "46d51f8701cb5a856facfb14fda2e9fba292225ad4a2d0a1afa0a5963cf50d70",
+      "app/backend/dist/util/cron.js": "e6906d6ffaf0bb229978044e619825c21fc08ae6b131a4522d90d7f1726ab711",
+      "app/public/assets/BackupSpecForm.vue_vue_type_script_setup_true_lang-DGxPlJXn.js": "c954f44fcb1f18c9d0b7870c5d9ea179121c0e413507ec7c021de49a36c385e5",
+      "app/public/assets/BackupsView-ozzWysNR.js": "ebd57c9bf6c5335d85066a7fab7641a1203e647c17beacb86bd4032f9a75b455",
+      "app/public/assets/HealthView-Cu23rQwk.js": "39e7fbb92af6bb55225cb84c0f751a7c9232e1c173045c715038b70c047e2d8e",
+      "app/public/assets/HealthView-Ftg7BJIl.css": "37a80c99cc310acbe29833f549aa83637687b8fe46f27f684b248376ed965834",
+      "app/public/assets/OverviewView-BWmmxJ4C.js": "0f9bd726b5025e35334b0c3a162b3d539dc83e4071f96edfc04e0caba4ce01bc",
+      "app/public/assets/RepositoriesView-BuRM6cmT.js": "f0540b1f6d92c8ca7867e6fc31c33cb76e80f710918e8622bf43e36cea72d01d",
+      "app/public/assets/ResourceSelector.vue_vue_type_script_setup_true_lang-CM_sFdto.js": "fd0408909eec45dd974d46cdebab014ab8570b782204609ad47d37e2b0027861",
+      "app/public/assets/RestoresView-83zaUhdR.js": "5db4ce4c11f08d1e90755201f33fcdb1ba33ca48391d78214ad18511e2dd9c7c",
+      "app/public/assets/SchedulesView-Cketw1fH.css": "482ce4ffdb87f13e2557ac884bece583e875fe4d5fc73f839993ae88d49b408f",
+      "app/public/assets/SchedulesView-DYr0R0sD.js": "1207bc3dab1663c7de7af6e50527227f143a4e6c63d6cc8e19d2979d9a773c68",
+      "app/public/assets/SettingsView-BqPN8PUU.js": "f8cb9381cefa215006abc264064c245a1ba6dc3a96e17a0e9fc1d76fa30d3ea3",
+      "app/public/assets/StorageView-U8rWyLeN.js": "047158ca3bb69824e429587135dfa435513892c81c00118c850e093f56984bca",
+      "app/public/assets/YamlViewer.vue_vue_type_script_setup_true_lang-CEL5P7hy.js": "c23066bea8ac0d9ec91ecf23ee596cf72fce2c11284da2bd08da6597efc731e4",
+      "app/public/assets/_plugin-vue_export-helper-BdiDA4bc.js": "d5a60a57c7a09c0c0c67b5881c2e49cdb7edafba40d83d339a49352966d95d7a",
+      "app/public/assets/format-D_DCzCGs.js": "f0fcb819bfc93a3d017254c7cef3aae9ec364b66b436cb94bde4c822606002f7",
+      "app/public/assets/index-7UkuNCn6.css": "f3d1b82d6e3180659639e91412d35c80d84278fc8722840f2748aa3e56f730e9",
+      "app/public/assets/index-pkhSLifU.js": "c9fd70c67451f199043ee66d89ea525f60ae60ca46b07cc6ad24fb76f7b1073c",
+      "app/public/index.html": "16c83f5b5157b0073d9ccb6335148ab306ed4afcc8c240119de618d0f62edf05",
+      "app/public/ws-login.css": "f8256906330f9e5c67c07b588e96cebdeaf604ce88fb7e7a703c47e47d52d4d3",
+      "app/public/ws-theme.js": "266a93c433631264a8805bf1426e341e162d4a8de9646ceae17206b10da08c0a"
+    },
+    "payloadDigest": "b30f14e3ff9dbcd01ab3eb0c2e858c7dc6b5844509dd6e62d8e6cd13dc6d7384"
+  },
+  {
+    "name": "samsung",
+    "namespace": "traffic-policy-dashboard",
+    "deployment": "traffic-policy-dashboard",
+    "container": "dashboard",
+    "oldImage": "registry.local.cloud:5000/traffic-policy-dashboard:293ff9c2f081",
+    "base": "registry.local.cloud:5000/traffic-policy-dashboard@sha256:3e1fb341315068cd39c707097ffbc82dffdd9955ba954e624240526f9f299c6e",
+    "webPath": "/app/k8s_traffic_operator/dashboard",
+    "url": "https://test2.studiobasa.com/traffic-dashboard/",
+    "replicas": 1,
+    "strategy": {
+      "rollingUpdate": {
+        "maxSurge": "25%",
+        "maxUnavailable": "25%"
+      },
+      "type": "RollingUpdate"
+    },
+    "project": "samsung",
+    "newImage": "registry.local.cloud:5000/traffic-policy-dashboard:7371e8243124",
+    "revision": "7371e8243124eeb48a9f56d963db77757ce1353c",
+    "payloadSha256": {
+      "app/k8s_traffic_operator/dashboard/accounts.py": "6d6bf9dfca8427e1925e741c098a31bb85abbae82d4556e15def6e5a35649c36",
+      "app/k8s_traffic_operator/dashboard/app.py": "0af5e269de88a8fd218c80cdd1bce9f95ee6b41379014ae94d7c17f5c0c5503d",
+      "app/k8s_traffic_operator/dashboard/auth.py": "25ae719605649875de6fc88763e7bfc92d995a9f13ca5c0fa2a3e245221250eb",
+      "app/k8s_traffic_operator/dashboard/page_policy.py": "0d65f24a8de858d8a6e32276a429c27349ce570d5c3b9ed83a6e3aa3e1e00c34"
+    },
+    "payloadDigest": "c8a890ba6e5e32fe231eabd8718a0287300b3a1dc28028c9d8921b2838da0cd3"
+  },
+  {
+    "name": "seongnam",
+    "namespace": "os-monitor",
+    "deployment": "os-monitor-dashboard",
+    "container": "dashboard",
+    "oldImage": "registry.local.cloud:5000/os-monitor/dashboard:293ff9c2f081",
+    "base": "registry.local.cloud:5000/os-monitor/dashboard@sha256:b2b267c40e334226797a8f8a8c5f96c5ecadf34a6b977bba019770d4903b81c4",
+    "webPath": "/usr/share/nginx/html",
+    "url": "https://test2.studiobasa.com/osmonitoring/",
+    "replicas": 2,
+    "strategy": {
+      "rollingUpdate": {
+        "maxSurge": "25%",
+        "maxUnavailable": "25%"
+      },
+      "type": "RollingUpdate"
+    },
+    "project": "seongnam",
+    "newImage": "registry.local.cloud:5000/os-monitor/dashboard:7371e8243124",
+    "revision": "7371e8243124eeb48a9f56d963db77757ce1353c",
+    "payloadSha256": {
+      "usr/share/nginx/html/api.js": "aa6c6a7df13f1a636355a856f83e1a9bb1a94425485820c76cffad5152fb906d",
+      "usr/share/nginx/html/app.js": "ffd2124216faa218f0c2dd09f76f9c280c232d90d8ebdbffca4afbb334447bbc",
+      "usr/share/nginx/html/components/gauge.js": "7d6f60a073e8afacd98ec74fae43a6077ccba72a850c2bd532ebd786b5ad0e39",
+      "usr/share/nginx/html/css/style.css": "a4a88dea88776f6c45f39b4c27f2e92e8f200e7ec9a84d0acb9c0590be942540",
+      "usr/share/nginx/html/css/web-standard.css": "62edf7c7022363f2e6e0c6b70c704781925b9e83f0c8f2a012941880767c4f3e",
+      "usr/share/nginx/html/index.html": "e9c0167635e8409cf9b1039dbb372ebced722db805df853a8f92d91f8f6cc8a5",
+      "usr/share/nginx/html/pages/dashboard.js": "97ca63a844300d4cc130767bf967b7f0aacc459a2a177f1cf424df4e56dbcafc",
+      "usr/share/nginx/html/pages/events.js": "2335b45cc3cad47de3298390b08f587241e3cc39201167b6e58a58895a0b3529",
+      "usr/share/nginx/html/pages/logs.js": "d314893b5f4305f73ab60db2e014737d2d80d3eabe44a068c7c8faa6ddcd1c20",
+      "usr/share/nginx/html/pages/nodes.js": "d759a1fbad9f390a23c90414c35b7815aa4b059765355a5d9f3968527d90ed1f",
+      "usr/share/nginx/html/pages/predictions.js": "4c81eb63b61e4497049d1ea69d0c989f092cf2fd17b27a5a7297cd623b918482",
+      "usr/share/nginx/html/pages/reports.js": "3c19b45a1ba45b104170ae6527533c0f8826970e313af5b37cf71c1c02a28537",
+      "usr/share/nginx/html/pages/settings.js": "217b2eedf0ce43a4d5d62b7682b123df426843495016f1d97ba522d7603d22e9",
+      "usr/share/nginx/html/web-standard-auth.js": "73fe73958f1be74120cb99aaebdbf274bb9a3c89e79e3b9380c33fa9b6edf25a"
+    },
+    "payloadDigest": "af6b859e29c74f250bb886655a91bb1f76b5f94b1c2c7641dcbea6752be57a2b"
+  },
+  {
+    "name": "seoul",
+    "namespace": "k8s-cluster-monitor",
+    "deployment": "k8s-cluster-monitor",
+    "container": "k8s-cluster-monitor",
+    "oldImage": "registry.local.cloud:5000/k8s-cluster-monitor:v0.4.1",
+    "base": "registry.local.cloud:5000/k8s-cluster-monitor@sha256:dfcbf66325d287e745526558b5a2c09bf6123c185c937e178560da4996cd29dd",
+    "webPath": "/app/frontend/static",
+    "url": "https://test2.studiobasa.com/k8stest/",
+    "replicas": 1,
+    "strategy": {
+      "type": "Recreate"
+    },
+    "project": "seoul",
+    "newImage": "registry.local.cloud:5000/k8s-cluster-monitor:7371e8243124",
+    "revision": "7371e8243124eeb48a9f56d963db77757ce1353c",
+    "payloadSha256": {
+      "app/app/api/routes_auth.py": "977ca0a9f6b54eeddc5a08182ffb2086a40cf2f890b99042949305ab6bd19421",
+      "app/app/api/routes_findings.py": "2892a7ceab36cd043700c54fcb7c387e4d29b45bbf4d8fd4fc7e279ddcbccaf1",
+      "app/app/api/routes_runs.py": "cc120dcd10886b623d1bc44300c8d8e83a6170fd801fcf3bea67072fafce6c1b",
+      "app/app/auth.py": "17eb11caa44d0fdc9c0412eea7a68965ce8e5f2f041e5727b8b2ee1f6bcee706",
+      "app/app/models.py": "70a97681d4158ca43ccf8ba742523a5621a1ed8c90eb06b2c8bc638e628df2f3",
+      "app/app/page_policy.py": "0d65f24a8de858d8a6e32276a429c27349ce570d5c3b9ed83a6e3aa3e1e00c34",
+      "app/frontend/static/css/style.css": "3a78bfbb8fdab0e07ef1582f539003c2f8de96e30ed0d5765b56be2259f2945d",
+      "app/frontend/static/css/web-standard.css": "0726e86ee993e910602841b48d17f28fed4acc44051643376d05fa3b0ac4f923",
+      "app/frontend/static/index.html": "b4e8c31294a99b79f7180841faf5270d5cbc049c860c1c32e76d2c551546024e",
+      "app/frontend/static/js/app.js": "094c9670b2ef54a6602a4753f727911e20edce1f1f444e770f6a343445caf6f7",
+      "app/frontend/static/js/charts.js": "44e7d8a091a7d5db573c05313f7b8584a8385423b52a32f139f6dbc90697ea68",
+      "app/frontend/static/js/web-standard-auth.js": "73fe73958f1be74120cb99aaebdbf274bb9a3c89e79e3b9380c33fa9b6edf25a"
+    },
+    "payloadDigest": "88d5e68ee31494a48bc98d3eb4170427aef98532c9decd4325533421fa4691b2"
+  },
+  {
+    "name": "tashkent",
+    "namespace": "model-factory",
+    "deployment": "model-portal",
+    "container": "model-portal",
+    "oldImage": "registry.local.cloud:5000/model-factory/model-portal:293ff9c2f081",
+    "base": "registry.local.cloud:5000/model-factory/model-portal@sha256:5de2adb17ddfa26a6655d9974528d79ebfbb54e53e518a8a755722dbd2c18771",
+    "webPath": "/app",
+    "url": "http://192.168.77.101:30083/",
+    "replicas": 1,
+    "strategy": {
+      "rollingUpdate": {
+        "maxSurge": "25%",
+        "maxUnavailable": "25%"
+      },
+      "type": "RollingUpdate"
+    },
+    "project": "tashkent",
+    "newImage": "registry.local.cloud:5000/model-factory/model-portal:7371e8243124",
+    "revision": "7371e8243124eeb48a9f56d963db77757ce1353c",
+    "payloadSha256": {
+      "app/bootstrap.py": "aa424142f5fd2c6304e275d4aeb8b96d13ba09d1e9c59d12eb3481090a803f10",
+      "app/main.py": "0905307d8c8d31e6037a54e92b48801e2f91ac58f5dd9d93210214637eb23c24",
+      "app/page_policy.py": "0d65f24a8de858d8a6e32276a429c27349ce570d5c3b9ed83a6e3aa3e1e00c34",
+      "app/static/style.css": "d90d83969e86c31d03612453df489fc6ee2755fb0d79351789fc8105704296c1",
+      "app/static/web-standard-theme.js": "266a93c433631264a8805bf1426e341e162d4a8de9646ceae17206b10da08c0a",
+      "app/static/web-standard-ui.js": "73fe73958f1be74120cb99aaebdbf274bb9a3c89e79e3b9380c33fa9b6edf25a",
+      "app/static/web-standard.css": "df2ceadbda405e9118e501efabd81bd1b68418934a27ca8918040a9d19853576",
+      "app/templates/base.html": "d55ff2d513bd39d4ccf9b49099193ade94d5984725cae61c0505bb3a4f90f405",
+      "app/templates/edit_product.html": "795a578db115b0415a417083b7d92de59c05f82f5aa62405bf7cb002cb6319d0",
+      "app/templates/index.html": "4d3a27c3a87ad5e729d7179d10f527f2290a32405800f3d572b33dabbab79ead",
+      "app/templates/new_product.html": "f8fdbb85d449d4d08fc00cce79f0caffbe27d1d7a11bcce1ea50be6fdd16b983",
+      "app/templates/new_product.html.bak.params.20260703111743": "2265397a271579b1a71a32a6783e244758cbe3bb59308740c0f4a10220a81851",
+      "app/templates/new_product.html.bak.params23b.20260703112529": "2265397a271579b1a71a32a6783e244758cbe3bb59308740c0f4a10220a81851",
+      "app/templates/new_product.html.bak.presets.20260702115828": "829d79b744c6169963fe5c1b4967db441399285151a3199b9ba69b8064f79173",
+      "app/templates/preset_form.html": "0d9fee33e93a91b51fb96e7b6492475eb7efbe15f72f42f947b2094dada825ce",
+      "app/templates/presets.html": "a25aa4d0734fa22d98eb6ad488c948530ed3f9a9368f174ea2097c8b0d0fa23e",
+      "app/templates/product_compare.html": "618f385f8c3dcd23be313b2125dede16d0347e9ce263430416bc0e3890940844",
+      "app/templates/product_detail.html": "74428c3769212781b632688c9f31b54848501a89cf08f204f82bfb5d6efa9c8c",
+      "app/templates/product_detail.html.bak.presets.20260702115828": "5ca6383468967120cadd3e4f00051ced82aee780bfd78ec879844cde0ad6cb7e",
+      "app/templates/product_detail.html.bak.quality.20260702110207": "263c621e06d59876bc8e7c8538f0716b5f6fef657e8b188104aad7b8ab92cc3d",
+      "app/templates/settings.html": "3aa349bc03fd6b5baf975696e8d6881a629565d4ca451b0c3ef34fb66dc69833",
+      "app/web_access.py": "d6b5013097f68f8fd8253b97454edcf427b3715cb8c4d5e40297638aa57a390c",
+      "app/web_login.html": "9bf1cdea4f125954ea30510e819f4a31ad3a9181ae46123731d826b86ccb029f"
+    },
+    "payloadDigest": "f78aa63bd20a29d9ee915bea44b60ef3499292916897b289763853578ad2bd86"
+  },
+  {
+    "name": "bali-api",
+    "project": "bali",
+    "namespace": "demo-app",
+    "deployment": "api",
+    "container": "api",
+    "oldImage": "registry.local.cloud:5000/demo-app-api:202606140002",
+    "base": "registry.local.cloud:5000/demo-app-api@sha256:ea2f7482c3c27abe89ca8ad8f2b61c9b3b35cc895d1bca5645c00c1238499512",
+    "newImage": "registry.local.cloud:5000/demo-app-api:7371e8243124",
+    "revision": "7371e8243124eeb48a9f56d963db77757ce1353c",
+    "payloadSha256": {
+      "app/core/page_policy.py": "0d65f24a8de858d8a6e32276a429c27349ce570d5c3b9ed83a6e3aa3e1e00c34",
+      "app/core/web_access.py": "2fa3825ed0d673204854eabedfbede2fc6be1edded07ca8d03896a814faeddb7",
+      "app/dependencies.py": "ed38bb5b147e82de76e99e6d98da2819762d5c1a8b67e0ac69c3476ff7a77fcf",
+      "app/main.py": "620bfccb019ffca2abdb8812779d3c296ec7d21ede9d172425d16faf8155a5d3",
+      "app/models/schemas.py": "8ccef4f7c79e38f13d788f3799283904333c5f59d7b6c820a7cc75e60a8ae827",
+      "app/routers/auth.py": "0cab85414934fce39abd13b77d2cc40d11e4965754aab5633d04d26559d90719"
+    },
+    "payloadDigest": "f7e7cc9c5f70ae227775a328db6a0047c63757d40e9da4a63e9eed5229744422"
+  },
+  {
+    "name": "seongnam-api",
+    "project": "seongnam",
+    "namespace": "os-monitor",
+    "deployment": "os-monitor-api",
+    "container": "api",
+    "oldImage": "registry.local.cloud:5000/os-monitor/api:ad7a566",
+    "base": "registry.local.cloud:5000/os-monitor/api@sha256:5e5beb25197a46b421b8ccd22dcb886c3df92784232776ba2ee4663251fcd67b",
+    "newImage": "registry.local.cloud:5000/os-monitor/api:7371e8243124",
+    "revision": "7371e8243124eeb48a9f56d963db77757ce1353c",
+    "payloadSha256": {
+      "app/src/api/access.py": "632f31f97a5d91f24715a34e15c3c41c7aa14cfb037d55c8c1579dae2e539186",
+      "app/src/api/dependencies.py": "daaf6d339a4ba5ef12f484e09cf7109cb62d8138fd87c0fe9bef070c86232862",
+      "app/src/api/page_policy.py": "0d65f24a8de858d8a6e32276a429c27349ce570d5c3b9ed83a6e3aa3e1e00c34",
+      "app/src/api/routers/auth.py": "503f5e5c1841c6de754a09fee5d7eee9074212ee2a39594320e0f74979c90a04"
+    },
+    "payloadDigest": "db12912246bf71cc2ae437715fd6aa4806bfc7e8125228c1460153e39f283b1b"
+  }
+]

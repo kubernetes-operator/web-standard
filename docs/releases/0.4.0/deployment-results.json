@@ -1,0 +1,56 @@
+[
+  {
+    "name": "canggu",
+    "status": "ready",
+    "image": "registry.local.cloud:5000/canggu/hub:7371e8243124",
+    "url": "https://test2.studiobasa.com/operating/"
+  },
+  {
+    "name": "gimpo",
+    "status": "ready",
+    "image": "registry.local.cloud:5000/gimpo:7371e8243124",
+    "url": "https://test2.studiobasa.com/velero/"
+  },
+  {
+    "name": "seongnam",
+    "status": "ready",
+    "image": "registry.local.cloud:5000/os-monitor/dashboard:7371e8243124",
+    "url": "https://test2.studiobasa.com/osmonitoring/"
+  },
+  {
+    "name": "seongnam-api",
+    "status": "ready",
+    "image": "registry.local.cloud:5000/os-monitor/api:7371e8243124",
+    "url": null
+  },
+  {
+    "name": "samsung",
+    "status": "ready",
+    "image": "registry.local.cloud:5000/traffic-policy-dashboard:7371e8243124",
+    "url": "https://test2.studiobasa.com/traffic-dashboard/"
+  },
+  {
+    "name": "seoul",
+    "status": "ready",
+    "image": "registry.local.cloud:5000/k8s-cluster-monitor:7371e8243124",
+    "url": "https://test2.studiobasa.com/k8stest/"
+  },
+  {
+    "name": "bali",
+    "status": "ready",
+    "image": "registry.local.cloud:5000/demo-app-web:7371e8243124",
+    "url": "https://test2.studiobasa.com/demo-app/"
+  },
+  {
+    "name": "bali-api",
+    "status": "ready",
+    "image": "registry.local.cloud:5000/demo-app-api:7371e8243124",
+    "url": null
+  },
+  {
+    "name": "tashkent",
+    "status": "ready",
+    "image": "registry.local.cloud:5000/model-factory/model-portal:7371e8243124",
+    "url": "http://192.168.77.101:30083/"
+  }
+]

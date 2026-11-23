@@ -1,0 +1,92 @@
+[
+  {
+    "name": "bali",
+    "image": "registry.local.cloud:5000/demo-app-web:7371e8243124",
+    "replicas": 1,
+    "generation": 18,
+    "observed": 18,
+    "updated": 1,
+    "ready": 1,
+    "total": 1
+  },
+  {
+    "name": "canggu",
+    "image": "registry.local.cloud:5000/canggu/hub:7371e8243124",
+    "replicas": 1,
+    "generation": 38,
+    "observed": 38,
+    "updated": 1,
+    "ready": 1,
+    "total": 1
+  },
+  {
+    "name": "gimpo",
+    "image": "registry.local.cloud:5000/gimpo:7371e8243124",
+    "replicas": 1,
+    "generation": 7,
+    "observed": 7,
+    "updated": 1,
+    "ready": 1,
+    "total": 1
+  },
+  {
+    "name": "samsung",
+    "image": "registry.local.cloud:5000/traffic-policy-dashboard:7371e8243124",
+    "replicas": 1,
+    "generation": 175,
+    "observed": 175,
+    "updated": 1,
+    "ready": 1,
+    "total": 1
+  },
+  {
+    "name": "seongnam",
+    "image": "registry.local.cloud:5000/os-monitor/dashboard:7371e8243124",
+    "replicas": 2,
+    "generation": 19,
+    "observed": 19,
+    "updated": 2,
+    "ready": 2,
+    "total": 2
+  },
+  {
+    "name": "seoul",
+    "image": "registry.local.cloud:5000/k8s-cluster-monitor:7371e8243124",
+    "replicas": 1,
+    "generation": 23,
+    "observed": 23,
+    "updated": 1,
+    "ready": 1,
+    "total": 1
+  },
+  {
+    "name": "tashkent",
+    "image": "registry.local.cloud:5000/model-factory/model-portal:7371e8243124",
+    "replicas": 1,
+    "generation": 30,
+    "observed": 30,
+    "updated": 1,
+    "ready": 1,
+    "total": 1
+  },
+  {
+    "name": "bali-api",
+    "image": "registry.local.cloud:5000/demo-app-api:7371e8243124",
+    "replicas": 1,
+    "generation": 6,
+    "observed": 6,
+    "updated": 1,
+    "ready": 1,
+    "total": 1
+  },
+  {
+    "name": "seongnam-api",
+    "image": "registry.local.cloud:5000/os-monitor/api:7371e8243124",
+    "replicas": 2,
+    "generation": 9,
+    "observed": 9,
+    "updated": 2,
+    "ready": 2,
+    "total": 2
+  }
+]
