@@ -11,7 +11,7 @@ const pages: Record<string,string> = catalog.gimpo;
 const PREFIX = '/velero';
 type Role = 'admin'|'viewer';
 type Account = { username:string; role:Role; pages:string[] };
-type UserRow = Omit<Account,'pages'> & { pages:string; salt:string; password_hash:string; version:number };
+type UserRow = Omit<Account,'pages'> & { pages:string; salt:string; password_hash:string; version:number; mustChangePassword?:boolean };
 type State={format:1;initialized:boolean;users:UserRow[];sessions:{hash:string;username:string;version:number;expires:number}[]};
 export class AuthError extends Error { constructor(public statusCode:number,message:string){super(message);} }
 function fail(status:number,message:string):never {throw new AuthError(status,message);}
@@ -59,7 +59,7 @@ export class AccountStore {
    fs.mkdirSync(path.dirname(filename),{recursive:true,mode:0o700});
    if(fs.existsSync(filename)){
     const value=JSON.parse(fs.readFileSync(filename,'utf8'));
-    if(value?.format!==1||typeof value.initialized!=='boolean'||!Array.isArray(value.users)||!Array.isArray(value.sessions)||value.users.some((u:any)=>typeof u.username!=='string'||typeof u.salt!=='string'||typeof u.password_hash!=='string'||typeof u.version!=='number'))throw new Error('계정 저장 파일을 확인할 수 없습니다');
+    if(value?.format!==1||typeof value.initialized!=='boolean'||!Array.isArray(value.users)||!Array.isArray(value.sessions)||value.users.some((u:any)=>typeof u.username!=='string'||typeof u.salt!=='string'||typeof u.password_hash!=='string'||typeof u.version!=='number'||(u.mustChangePassword!==undefined&&typeof u.mustChangePassword!=='boolean')))throw new Error('계정 저장 파일을 확인할 수 없습니다');
     this.data=value;
    }
    const probe=filename+'.writecheck-'+crypto.randomBytes(8).toString('hex'),renamed=probe+'.renamed';
@@ -89,7 +89,7 @@ export class AccountStore {
   if(!this.requiresBootstrap())return fail(409,'최초 관리자 등록이 이미 완료되었습니다');
   if(typeof body?.canggu_username!=='string'||typeof body?.canggu_password!=='string'||!body.canggu_username||!body.canggu_password||body.canggu_username.length>128||body.canggu_password.length>4096)return fail(400,'canggu 관리자 인증이 필요합니다');
   await this.verifyAdmin(body.canggu_username,body.canggu_password);const salt=crypto.randomBytes(16).toString('hex'),digest=await hashed(secret,salt);
-  this.tx(()=>{if(!this.requiresBootstrap())return fail(409,'최초 관리자 등록이 이미 완료되었습니다');this.data.initialized=true;this.data.users.push({username:name,salt,password_hash:digest,role:'admin',pages:'[]',version:0});});return {ok:true};
+  this.tx(()=>{if(!this.requiresBootstrap())return fail(409,'최초 관리자 등록이 이미 완료되었습니다');this.data.initialized=true;this.data.users.push({username:name,salt,password_hash:digest,role:'admin',pages:'[]',version:0,mustChangePassword:true});});return {ok:true};
  }
  async login(name:any,secret:any){
   if(typeof name!=='string'||typeof secret!=='string'||name.length>128||secret.length>1024)return fail(401,'아이디 또는 비밀번호가 올바르지 않습니다');
@@ -97,15 +97,17 @@ export class AccountStore {
   const token=crypto.randomBytes(32).toString('base64url');
   this.tx(()=>{const current=this.row(name);if(!current||current.version!==row.version||current.password_hash!==row.password_hash)return fail(401,'아이디 또는 비밀번호가 올바르지 않습니다');this.data.sessions=this.data.sessions.filter(session=>session.expires>Date.now());this.data.sessions.push({hash:sha(token),username:name,version:current.version,expires:Date.now()+7*86400000});});return token;
  }
- principal(token:string):Account {
+ principal(token:string) {
   if(!token||token.length>256)return fail(401,'로그인이 필요합니다');const session=this.data.sessions.find(session=>session.hash===sha(token)&&session.expires>Date.now());
-  const row=session?this.row(session.username):undefined;if(!session||!row||session.version!==row.version)return fail(401,'로그인이 필요합니다');return publicAccount(row);
+  const row=session?this.row(session.username):undefined;if(!session||!row||session.version!==row.version)return fail(401,'로그인이 필요합니다');return {...publicAccount(row),mustChangePassword:row.mustChangePassword===true};
  }
- summary(account:Account){return {...account,pages:Object.keys(pages).filter(page=>allowed(account,page)),availablePages:pages,canManageUsers:account.role==='admin',passwordMinLength:8};}
+ summary(account:Account & {mustChangePassword?:boolean}){
+  if(account.mustChangePassword)return {username:account.username,mustChangePassword:true,passwordMinLength:8};
+  return {...account,pages:Object.keys(pages).filter(page=>allowed(account,page)),availablePages:pages,canManageUsers:account.role==='admin',passwordMinLength:8};}
  list(){return this.data.users.map(publicAccount).sort((a,b)=>a.username.localeCompare(b.username));}
  async create(body:any){
   const name=username(body?.username),secret=password(body?.password),role=body?.role??'viewer',selected=grants(role,body?.pages??[]),salt=crypto.randomBytes(16).toString('hex'),digest=await hashed(secret,salt);
-  this.tx(()=>{if(this.row(name))return fail(409,'이미 존재하는 사용자입니다');this.data.users.push({username:name,salt,password_hash:digest,role,pages:JSON.stringify(selected),version:0});});return {ok:true};
+  this.tx(()=>{if(this.row(name))return fail(409,'이미 존재하는 사용자입니다');this.data.users.push({username:name,salt,password_hash:digest,role,pages:JSON.stringify(selected),version:0,mustChangePassword:true});});return {ok:true};
  }
  async edit(name:string,body:any){
   if(!body||typeof body!=='object'||Object.values(body).some(value=>value===null))return fail(400,'변경 값이 올바르지 않습니다');
@@ -118,9 +120,10 @@ export class AccountStore {
  }
  async changePassword(account:Account,body:any){
   const secret=password(body?.new_password);if(secret!==body?.confirm_password)return fail(400,'새 비밀번호가 일치하지 않습니다');
+  if(secret===body.current_password)return fail(400,'현재 비밀번호와 다른 비밀번호를 입력하세요');
   const row=this.row(account.username);if(typeof body?.current_password!=='string'||body.current_password.length>1024||!row||!same(await hashed(body.current_password,row.salt),row.password_hash))return fail(403,'현재 비밀번호가 올바르지 않습니다');
   const salt=crypto.randomBytes(16).toString('hex'),digest=await hashed(secret,salt);
-  this.tx(()=>{const current=this.row(account.username);if(!current||current.version!==row.version||current.password_hash!==row.password_hash)return fail(403,'현재 비밀번호가 변경되었습니다');this.data.users=this.data.users.map(user=>user.username===account.username?{...user,salt,password_hash:digest,version:user.version+1}:user);this.data.sessions=this.data.sessions.filter(session=>session.username!==account.username);});return {ok:true,reauthenticate:true};
+  this.tx(()=>{const current=this.row(account.username);if(!current||current.version!==row.version||current.password_hash!==row.password_hash)return fail(403,'현재 비밀번호가 변경되었습니다');this.data.users=this.data.users.map(user=>user.username===account.username?{...user,salt,password_hash:digest,mustChangePassword:false,version:user.version+1}:user);this.data.sessions=this.data.sessions.filter(session=>session.username!==account.username);});return {ok:true,reauthenticate:true};
  }
  logout(token:string){this.tx(()=>{this.data.sessions=this.data.sessions.filter(session=>session.hash!==sha(token));});}
 }
@@ -133,13 +136,19 @@ export function installWebAccess(app:FastifyInstance,options:WebOptions={}){
  function rate(request:FastifyRequest){const now=Date.now();for(const [key,times] of attempts){const kept=times.filter(t=>now-t<60000);if(kept.length)attempts.set(key,kept);else attempts.delete(key);}const times=attempts.get(request.ip)??[];if(times.length>=10)return fail(429,'잠시 후 다시 시도하세요');times.push(now);attempts.set(request.ip,times);}
  function actor(request:FastifyRequest){return store.principal(token(request));}
  function admin(request:FastifyRequest){const a=actor(request);if(a.role!=='admin')return fail(403,'관리자 권한이 필요합니다');return a;}
- function next(account:Account){return prefix+'/'+(Object.keys(pages).find(p=>p!=='users'&&allowed(account,p))??'settings');}
+ function next(account:Account & {mustChangePassword?:boolean}){if(account.mustChangePassword)return prefix+'/login';return prefix+'/'+(Object.keys(pages).find(p=>p!=='users'&&allowed(account,p))??'settings');}
  app.addHook('onClose',async()=>store.close());
  app.addHook('onRequest',async(request,reply)=>{
   const pathname=(request.raw.url??'/').split('?')[0];
   if(pathname.startsWith('/api/auth/')){reply.header('Cache-Control','no-store');if(request.method!=='GET'&&request.headers.origin){try{if(new URL(request.headers.origin).host!==request.headers.host)return reply.code(403).send({detail:'요청 출처가 올바르지 않습니다'});}catch{return reply.code(403).send({detail:'요청 출처가 올바르지 않습니다'});}}}
   if(['/healthz','/login','/api/auth/status','/api/auth/bootstrap','/api/auth/login','/ws-login.css','/ws-theme.js','/favicon.ico'].includes(pathname)||pathname.startsWith('/assets/'))return;
-  let account:Account;try{account=actor(request);}catch(error){if(pathname.startsWith('/api/'))return reply.code(401).send({detail:'로그인이 필요합니다'});return reply.redirect(prefix+'/login');}
+  let account;try{account=actor(request);}catch(error){if(pathname.startsWith('/api/'))return reply.code(401).send({detail:'로그인이 필요합니다'});return reply.redirect(prefix+'/login');}
+  reply.header('Cache-Control','no-store');
+  if(account.mustChangePassword){
+   if(['GET /api/auth/ui/session','POST /api/auth/ui/password','POST /api/auth/logout'].includes(request.method+' '+pathname))return;
+   if(request.method==='GET'&&!pathname.startsWith('/api/'))return reply.redirect(prefix+'/login');
+   return reply.code(403).send({code:'PASSWORD_CHANGE_REQUIRED',detail:'먼저 비밀번호를 변경하세요'});
+  }
   if(account.role==='admin')return;
   if(pathname==='/')return reply.redirect(next(account));
   const required=requiredPages(pathname);
@@ -147,10 +156,18 @@ export function installWebAccess(app:FastifyInstance,options:WebOptions={}){
   if(!['GET','HEAD','OPTIONS'].includes(request.method)&&!['/api/auth/logout','/api/auth/ui/password'].includes(pathname))return reply.code(403).send({detail:'관리자 권한이 필요합니다'});
  });
  async function handle(reply:any,action:()=>any){try{return await action();}catch(error){if(error instanceof AuthError)return reply.code(error.statusCode).send({detail:error.message});throw error;}}
- app.get('/login',async(request,reply)=>{try{return reply.redirect(next(actor(request)));}catch{return reply.type('text/html').header('Cache-Control','no-store').send(loginTemplate.replaceAll('__PREFIX__',prefix));}});
- app.get('/api/auth/status',async()=>({bootstrapRequired:store.requiresBootstrap()}));
+ app.get('/login',async(request,reply)=>{try{
+  const account=actor(request);
+  if(!account.mustChangePassword)return reply.redirect(next(account));
+ }catch(error){if(!(error instanceof AuthError)||error.statusCode!==401)throw error;}
+ return reply.type('text/html').header('Cache-Control','no-store').send(loginTemplate.replaceAll('__PREFIX__',prefix));});
+ app.get('/api/auth/status',async request=>{
+  try{if(actor(request).mustChangePassword)return {bootstrapRequired:false,mustChangePassword:true};}
+  catch(error){if(!(error instanceof AuthError)||error.statusCode!==401)throw error;}
+  return {bootstrapRequired:store.requiresBootstrap()};
+ });
  app.post('/api/auth/bootstrap',async(request,reply)=>handle(reply,()=>{rate(request);return store.bootstrap(request.body);}));
- app.post('/api/auth/login',async(request,reply)=>handle(reply,async()=>{rate(request);const body=request.body as any;const value=await store.login(body?.username,body?.password);reply.header('Set-Cookie',`${cookie}=${value}; HttpOnly; SameSite=Strict; Path=${cookiePath}; Max-Age=604800${request.protocol==='https'||request.headers['x-forwarded-proto']==='https'?'; Secure':''}`);return {ok:true,next:next(store.principal(value))};}));
+ app.post('/api/auth/login',async(request,reply)=>handle(reply,async()=>{rate(request);const body=request.body as any;const value=await store.login(body?.username,body?.password);reply.header('Set-Cookie',`${cookie}=${value}; HttpOnly; SameSite=Strict; Path=${cookiePath}; Max-Age=604800${request.protocol==='https'||request.headers['x-forwarded-proto']==='https'?'; Secure':''}`);const account=store.principal(value);return {ok:true,next:next(account),mustChangePassword:account.mustChangePassword};}));
  app.get('/api/auth/ui/session',async(request,reply)=>handle(reply,()=>store.summary(actor(request))));
  app.post('/api/auth/ui/password',async(request,reply)=>handle(reply,()=>store.changePassword(actor(request),request.body)));
  app.get('/api/auth/users',async(request,reply)=>handle(reply,()=>{admin(request);return store.list();}));

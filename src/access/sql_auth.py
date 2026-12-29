@@ -22,6 +22,8 @@ metadata=MetaData()
 users=Table('ws_ui_users',metadata,Column('username',String(128),primary_key=True),Column('salt',String(64),nullable=False),Column('password_hash',String(128),nullable=False),Column('role',String(16),nullable=False),Column('pages',Text,nullable=False))
 sessions=Table('ws_ui_sessions',metadata,Column('token_hash',String(64),primary_key=True),Column('username',String(128),nullable=False,index=True),Column('expires',Integer,nullable=False))
 initialized=Table('ws_ui_initialized',metadata,Column('id',Integer,primary_key=True))
+# Existing accounts have no marker. Never infer first login from the password.
+pending=Table('ws_ui_password_pending',metadata,Column('username',String(128),primary_key=True))
 ITERATIONS=390000
 
 class LoginBody(BaseModel):
@@ -80,6 +82,7 @@ class Store:
                 # 단일 PK가 복수 프로세스/동시 최초 가입을 한 번만 허용한다.
                 conn.execute(insert(initialized).values(id=1))
                 conn.execute(insert(users).values(username=username,salt=salt,password_hash=hashed,role='admin',pages=json.dumps(pages)))
+                conn.execute(insert(pending).values(username=username))
         except IntegrityError:raise HTTPException(409,'최초 관리자 등록이 이미 완료되었습니다') from None
         return {'ok':True}
     def login(self,username,password):
@@ -99,13 +102,16 @@ class Store:
     def principal(self,token):
         if not token or len(token)>256:raise HTTPException(401,'로그인이 필요합니다')
         with self.engine.connect() as conn:
-            row=conn.execute(select(users).join(sessions,users.c.username==sessions.c.username).where(sessions.c.token_hash==token_hash(token),sessions.c.expires>int(time.time()))).mappings().first()
+            row=conn.execute(select(users,pending.c.username.label('pending_user')).outerjoin(pending,pending.c.username==users.c.username).join(sessions,users.c.username==sessions.c.username).where(sessions.c.token_hash==token_hash(token),sessions.c.expires>int(time.time()))).mappings().first()
         if not row:raise HTTPException(401,'로그인이 필요합니다')
         value=public(row)
+        value['mustChangePassword']=row['pending_user'] is not None
         try:page_policy.normalize(self.project,value['role'],value['pages'])
         except ValueError:raise HTTPException(403,'계정 권한을 확인할 수 없습니다') from None
         return value
     def summary(self,principal):
+        if principal['mustChangePassword']:
+            return {'username':principal['username'],'mustChangePassword':True,'passwordMinLength':8}
         return {**principal,'pages':page_policy.effective(self.project,principal['role'],principal['pages']),'availablePages':page_policy.PAGES[self.project],'canManageUsers':principal['role']=='admin','passwordMinLength':8}
     def list_users(self):
         with self.engine.connect() as conn:return [public(r) for r in conn.execute(select(users).order_by(users.c.username)).mappings()]
@@ -113,7 +119,9 @@ class Store:
         validate_password(body.password);username,pages=validate(self.project,body.username,body.role,body.pages)
         salt=secrets.token_hex(16)
         try:
-            with self.engine.begin() as conn:conn.execute(insert(users).values(username=username,salt=salt,password_hash=digest(body.password,salt),role=body.role,pages=json.dumps(pages)))
+            with self.engine.begin() as conn:
+                conn.execute(insert(users).values(username=username,salt=salt,password_hash=digest(body.password,salt),role=body.role,pages=json.dumps(pages)))
+                conn.execute(insert(pending).values(username=username))
         except IntegrityError:raise HTTPException(409,'이미 존재하는 사용자입니다') from None
         return {'ok':True}
     def edit(self,username,changes):
@@ -135,12 +143,15 @@ class Store:
     def change_password(self,principal,body):
         if body.new_password!=body.confirm_password:raise HTTPException(400,'새 비밀번호가 일치하지 않습니다')
         validate_password(body.new_password)
+        if body.new_password==body.current_password:
+            raise HTTPException(400,'현재 비밀번호와 다른 비밀번호를 입력하세요')
         with self.engine.begin() as conn:
             conn.execute(update(initialized).where(initialized.c.id==1).values(id=1))
             row=conn.execute(select(users).where(users.c.username==principal['username']).with_for_update()).mappings().first()
             if not row or not secrets.compare_digest(digest(body.current_password,row['salt']),row['password_hash']):raise HTTPException(403,'현재 비밀번호가 올바르지 않습니다')
             salt=secrets.token_hex(16)
             conn.execute(update(users).where(users.c.username==principal['username']).values(salt=salt,password_hash=digest(body.new_password,salt)))
+            conn.execute(delete(pending).where(pending.c.username==principal['username']))
             conn.execute(delete(sessions).where(sessions.c.username==principal['username']))
         return {'ok':True,'reauthenticate':True}
     def logout(self,token):
@@ -166,7 +177,14 @@ def install(app,engine,project='tashkent',verifier=bootstrap.verify_admin):
     @app.on_event('startup')
     def setup_accounts():store.initialize()
     @router.get('/status')
-    def status():return {'bootstrapRequired':store.requires_bootstrap()}
+    def status(request:Request):
+        result={'bootstrapRequired':store.requires_bootstrap()}
+        if request.cookies.get(cookie):
+            try:
+                if principal(request)['mustChangePassword']:result['mustChangePassword']=True
+            except HTTPException as exc:
+                if exc.status_code!=401:raise
+        return result
     @router.post('/bootstrap')
     def register(body:BootstrapBody,request:Request):
         limit.check(request.client.host if request.client else 'unknown')
@@ -177,8 +195,9 @@ def install(app,engine,project='tashkent',verifier=bootstrap.verify_admin):
         token=store.login(body.username,body.password)
         access=store.summary(store.principal(token))
         targets={'products':'/','new':'/products/new','presets':'/presets','debug':'/debug','settings':'/settings'}
-        target=next((url for page,url in targets.items() if page in access['pages']),'/settings')
-        response=JSONResponse({'ok':True,'next':target})
+        required=access['mustChangePassword']
+        target='/login' if required else next((url for page,url in targets.items() if page in access['pages']),'/settings')
+        response=JSONResponse({'ok':True,'next':target,'mustChangePassword':required})
         response.set_cookie(cookie,token,httponly=True,samesite='strict',secure=request.url.scheme=='https' or request.headers.get('x-forwarded-proto')=='https',max_age=7*86400,path='/')
         return response
     @router.post('/logout')
@@ -211,6 +230,13 @@ def install(app,engine,project='tashkent',verifier=bootstrap.verify_admin):
         if not public_route:
             try:
                 p=await run_in_threadpool(principal,request)
+                if p['mustChangePassword'] and (request.method,path) not in {
+                    ('GET','/api/auth/ui/session'), ('POST','/api/auth/ui/password'), ('POST','/api/auth/logout')
+                }:
+                    headers={'Cache-Control':'no-store'}
+                    if request.method=='GET' and not path.startswith('/api/') and 'text/html' in request.headers.get('accept',''):
+                        return RedirectResponse('/login',status_code=303,headers=headers)
+                    return JSONResponse({'code':'PASSWORD_CHANGE_REQUIRED','detail':'먼저 비밀번호를 변경하세요'},status_code=403,headers=headers)
                 if not path.startswith('/api/auth/'):
                     if path=='/settings':page='settings'
                     elif path=='/' or path.startswith('/products/') or path=='/products':page='new' if path in ('/products/new','/products') else 'products'

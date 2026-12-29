@@ -47,9 +47,17 @@ def platform(tmp_path,monkeypatch):
         with admin.begin() as conn:conn.execute(text('DROP SCHEMA '+schema+' CASCADE'))
         admin.dispose()
 
+def finish_first_login(client,name,initial,new):
+    login=client.post('/api/auth/login',json={'username':name,'password':initial})
+    assert login.json()['mustChangePassword'] and login.json()['next']=='/login'
+    assert client.get('/api/auth/users').status_code==403
+    assert client.post('/api/auth/ui/password',json={'current_password':initial,'new_password':new,'confirm_password':new}).status_code==200
+
 def setup(platform):
     engine,store,verifier,client=platform
-    assert client.post('/api/auth/bootstrap',json=PAYLOAD).status_code==200
+    temporary='initial-fixture-admin'
+    assert client.post('/api/auth/bootstrap',json={**PAYLOAD,'password':temporary,'confirm_password':temporary}).status_code==200
+    finish_first_login(client,PAYLOAD['username'],temporary,PAYLOAD['password'])
     response=client.post('/api/auth/login',json={k:PAYLOAD[k] for k in ('username','password')})
     assert response.status_code==200,response.text
     return engine,store,verifier,client
@@ -95,9 +103,10 @@ def test_cookie_protected_routes_and_logout(platform):
 
 def test_viewer_grants_enforced_on_data_and_user_endpoints(platform):
     _,_,_,client=setup(platform)
-    response=client.post('/api/auth/users',json={'username':'viewer','password':'viewer-test-password','pages':['presets']})
+    response=client.post('/api/auth/users',json={'username':'viewer','password':'initial-viewer','pages':['presets']})
     assert response.status_code==200,response.text
     client.post('/api/auth/logout')
+    finish_first_login(client,'viewer','initial-viewer','viewer-test-password')
     response=client.post('/api/auth/login',json={'username':'viewer','password':'viewer-test-password'})
     assert response.status_code==200,response.text
     assert client.get('/presets').status_code==200
@@ -110,8 +119,8 @@ def test_viewer_grants_enforced_on_data_and_user_endpoints(platform):
 
 def test_edits_apply_to_existing_session_immediately(platform):
     _,store,_,client=setup(platform)
-    client.post('/api/auth/users',json={'username':'viewer','password':'viewer-test-password','pages':['presets']})
-    token=store.login('viewer','viewer-test-password')
+    client.post('/api/auth/users',json={'username':'viewer','password':'initial-viewer','pages':['presets']})
+    token=store.login('viewer','initial-viewer')
     before=store.principal(token)
     assert before['pages']==['presets']
     assert client.patch('/api/auth/users/viewer',json={'pages':[]}).status_code==200
@@ -174,11 +183,12 @@ def test_common_login_page_exists_and_cookie_flags(platform):
     client.post('/api/auth/bootstrap',json=PAYLOAD)
     login=client.post('/api/auth/login',json={'username':'local-admin','password':PAYLOAD['password']})
     assert all(flag in login.headers['set-cookie'] for flag in ('HttpOnly','Secure','SameSite=strict'))
-    assert login.json()['next']=='/'
+    assert login.json()['next']=='/login' and login.json()['mustChangePassword']
 
 def test_viewer_login_lands_on_first_granted_page(platform):
     _,_,_,client=setup(platform)
-    client.post('/api/auth/users',json={'username':'viewer','password':'viewer-test-password','pages':['presets']})
+    client.post('/api/auth/users',json={'username':'viewer','password':'initial-viewer','pages':['presets']})
+    finish_first_login(client,'viewer','initial-viewer','viewer-test-password')
     response=client.post('/api/auth/login',json={'username':'viewer','password':'viewer-test-password'})
     assert response.json()['next']=='/presets'
     client.post('/api/auth/logout')
@@ -204,3 +214,42 @@ def test_password_change_during_login_cannot_create_valid_old_password_session(p
     assert changed
     if response.status_code==200:assert client.get('/api/auth/ui/session').status_code==401
     else:assert response.status_code==401
+
+
+def test_pending_gate_persists_and_only_change_unlocks(platform):
+    engine,store,_,client=platform
+    client.post('/api/auth/bootstrap',json=PAYLOAD)
+    credentials={k:PAYLOAD[k] for k in ('username','password')}
+    client.post('/api/auth/login',json=credentials)
+    assert client.get('/api/auth/status').json()['mustChangePassword']
+    assert 'pages' not in client.get('/api/auth/ui/session').json()
+    assert client.get('/',headers={'Accept':'text/html'},follow_redirects=False).headers['location']=='/login'
+    assert client.get('/api/auth/users').json()['code']=='PASSWORD_CHANGE_REQUIRED'
+    assert client.post('/products').status_code==403
+    assert client.post('/api/auth/logout').status_code==200
+    store.initialize()
+    client.post('/api/auth/login',json=credentials)
+    old=store.login(**credentials)
+    change=dict.fromkeys(['current_password','new_password','confirm_password'],credentials['password'])
+    assert client.post('/api/auth/ui/password',json=change).status_code==400
+    assert client.get('/').status_code==403
+    change.update(new_password='new-password-fixture',confirm_password='new-password-fixture')
+    assert client.post('/api/auth/ui/password',json=change).status_code==200
+    with pytest.raises(HTTPException):store.principal(old)
+    assert client.get('/').status_code==401
+    assert client.post('/api/auth/login',json=credentials).status_code==401
+    assert client.post('/api/auth/login',json={**credentials,'password':change['new_password']}).status_code==200
+    assert client.get('/').status_code==200
+
+def test_existing_database_keeps_credentials(platform):
+    engine,store,_,client=platform
+    with engine.begin() as conn:
+        auth.pending.drop(conn)
+        salt='ab'*16
+        digest=auth.digest('legacy-fixture',salt)
+        conn.execute(auth.users.insert().values(username='legacy',salt=salt,password_hash=digest,role='admin',pages='[]'))
+    store.initialize()
+    assert client.post('/api/auth/login',json={'username':'legacy','password':'legacy-fixture'}).json()['next']=='/'
+    assert client.get('/').status_code==200
+    with engine.connect() as conn:
+        assert conn.execute(select(auth.users.c.password_hash)).scalar_one()==digest
